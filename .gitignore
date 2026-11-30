@@ -1,0 +1,40 @@
+node_modules/
+
+# build output and scratch
+installer/dist/
+installer/generated/
+.scratch/
+.build/
+*.log
+
+# never commit game data: EA archives, executables, saves, extracted textures
+*.ast
+*.AST
+*.ast.*
+EBOOT.BIN
+*.elf
+*.self
+*.pkg
+*.edat
+USR-DATA
+HED-DATA
+PARAM.PFD
+
+# never commit the private patch source or anyone's RPCS3 files
+rpcs3-patches.yml
+imported_patch.yml
+patch_config.yml
+games.yml
+*.bak-*
+
+# school marks and downloaded art are fetched at build or install time, not committed
+archive/
+
+# small hand-written samples for the tests (no game data, no real paths)
+!installer/test/fixtures/*.yml
+
+# install payloads: gathered from the other tools' outputs (game-derived data, school marks); only the folders are kept
+installer/payload/*/*
+!installer/payload/*/.gitkeep
+
+__pycache__/

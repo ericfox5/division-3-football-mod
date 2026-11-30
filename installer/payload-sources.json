@@ -1,0 +1,63 @@
+{
+  "about": "Where installer/gather.mjs takes each step's files from. Paths are relative to the repo root. Missing sources are reported and that step's payload is left empty. 'side' steps are not packed into the exe; build.mjs puts them in dist/D3-Football-data/.",
+  "roster": {
+    "saves": [
+      "../FCS/Rosters/d3-2026/out/BLUS31159-ROSTER-D3FB2026"
+    ]
+  },
+  "league": {
+    "templates": [
+      "../FCS/Rosters/d3-2026/control/template/manifest.json",
+      "../FCS/Rosters/d3-2026/control/stadiums/manifest.json",
+      ".build/frontend/payload-intro/manifest.json",
+      ".build/uniforms/archive-xml/manifest.json"
+    ]
+  },
+  "logos": {
+    "teamCsv": "../FCS/Rosters/d3-2026/control/TEAM.csv",
+    "slotsCsv": "../FCS/Rosters/d3-2026/control/slots.csv",
+    "logosCsv": "../FCS/Rosters/d3-2026/research/d3-logos.csv",
+    "logosRoot": "../FCS/Rosters/d3-2026",
+    "ddsOverrides": [
+      {
+        "team": "William Paterson",
+        "dds": ".build/wpu/WPUXXX-set/WPU_MENU_LOGO_512_DXT5.dds"
+      }
+    ],
+    "scorebug": true
+  },
+  "conference": {
+    "manifest": ".build/conference/manifest.json",
+    "shared": "combined"
+  },
+  "frontend": {
+    "manifest": ".build/frontend/manifest.json",
+    "hold": [],
+    "holdNote": "Slots whose target, entry or label match a pattern in hold are left out of the payload. The credits screen was held on 2026-11-30 and released the same day (Eric): hold is empty."
+  },
+  "launcher": {
+    "manifest": ".build/frontend/launcher/manifest.json"
+  },
+  "fields": {
+    "manifest": ".build/fields/payload/manifest.json"
+  },
+  "uniforms": {
+    "generated": ".build/uniforms/d3/out",
+    "extraSets": [
+      {
+        "from": ".build/wpu/WPUXXX-set",
+        "folder": "D3_DLC_WPU",
+        "match": "^OLDDOM_(?!JERSEY_2013_ORNG_).*\\.AST$"
+      },
+      {
+        "from": ".build/uniforms/wpu",
+        "folder": "D3_DLC_WPU",
+        "match": "^OLDDOM_.*\\.(ast|AST|XML)$"
+      }
+    ]
+  },
+  "side": [
+    "uniforms",
+    "fields"
+  ]
+}

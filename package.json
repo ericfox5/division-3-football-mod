@@ -1,0 +1,27 @@
+{
+  "name": "division-3-football-mod",
+  "private": true,
+  "version": "1.0.0",
+  "description": "D3 Football: a Division III football mod for NCAA Football 14 (PS3) in RPCS3. Fan project, not affiliated with EA or the NCAA.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ericfox5/division-3-football-mod.git"
+  },
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-transform-types --no-warnings --test \"installer/test/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "gather": "node installer/gather.mjs",
+    "build": "node installer/build.mjs",
+    "build:bundle": "node installer/build.mjs --no-exe"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "postject": "^1.0.0-alpha.6",
+    "typescript": "^7.0.2"
+  }
+}
