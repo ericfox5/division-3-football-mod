@@ -49,13 +49,17 @@ export function patchArt(logo, mode = 'ink') {
   const out = blank(logo.width, logo.height);
   for (let o = 0; o < out.rgba.length; o += 4) {
     const a = logo.rgba[o + 3] / 255, r = logo.rgba[o], g = logo.rgba[o + 1], b = logo.rgba[o + 2];
-    const L = lum([r, g, b]), sat = (Math.max(r, g, b) - Math.min(r, g, b)) / 255, ink = mode === 'silhouette' ? 1 : Math.max(0, Math.min(1, (0.9 - L) / 0.25 + sat * 0.8));
+    const L = lum([r, g, b]), sat = (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
+    // light: the light parts are the patch (marks whose letters are bright on a dark badge, e.g. Gulf South)
+    const ink = mode === 'silhouette' ? 1 : mode === 'light' ? Math.max(0, Math.min(1, (L - 0.35) / 0.2)) : Math.max(0, Math.min(1, (0.9 - L) / 0.25 + sat * 0.8));
     out.rgba.set([255, 255, 255, Math.round(255 * a * Math.min(1, ink))], o);
   }
   return out;
 }
 // Fit art into a box like placeArt, but keep its bottom at or above `bottom` (centre moves up for tall marks).
 export function placeAbove(dst, art, box, colour, opts) {
+  // very wide marks (aspect > 2.5: one-line wordmarks) may use 30% more width; the patch box is clear of the collar there
+  { const [a0, b0, a1, b1] = alphaBox(art); if ((a1 - a0) / (b1 - b0) > 2.5) box = { ...box, maxW: box.maxW * 1.3 }; }
   const [x0, y0, x1, y1] = alphaBox(art), s = Math.min(box.maxW / (x1 - x0), box.maxH / (y1 - y0)), h = (y1 - y0) * s;
   return placeArt(dst, art, { ...box, cy: box.bottom ? Math.min(box.cy, box.bottom - h / 2) : box.cy }, colour, opts);
 }

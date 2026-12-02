@@ -5,19 +5,19 @@
 //   node audit-slots.mjs [out dir] [--archive <qkl_fe2ig.ast>] [--extra <XML>,<XML>] [--extra-dir <dir>,<dir>]
 // Writes <out dir>/audit-slots.csv.
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
-import { BUILD, DEFAULT_ARCHIVE } from './src/paths.mjs'; import { openArchive } from './src/archive.mjs';
+import { RUN, DLC_PREFIX, DEFAULT_ARCHIVE } from './src/paths.mjs'; import { openArchive } from './src/archive.mjs';
 const args = process.argv.slice(2), arg = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
-const OUT = args.find((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--'))) || path.join(BUILD, 'd3', 'out');
+const OUT = args.find((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--'))) || path.join(RUN, 'out');
 const fe2ig = arg('--archive') || DEFAULT_ARCHIVE, arcs = [openArchive(fe2ig), openArchive(fe2ig.replace(/qkl_fe2ig\.ast$/i, 'qkl_misc.ast'))];
 const extraXml = (arg('--extra') || '').split(',').filter(Boolean), extraDirs = (arg('--extra-dir') || '').split(',').filter(Boolean);
 // our files: the generated DLC folders plus any extra set folders (WPU)
 const ours = new Set();
-for (const d of [...fs.readdirSync(OUT).filter((f) => f.startsWith('D3_DLC_')).map((f) => path.join(OUT, f)), ...extraDirs]) for (const f of fs.readdirSync(d)) ours.add(f.replace(/\.ast$/i, '').toUpperCase());
+for (const d of [...fs.readdirSync(OUT).filter((f) => f.startsWith(DLC_PREFIX)).map((f) => path.join(OUT, f)), ...extraDirs]) for (const f of fs.readdirSync(d)) ours.add(f.replace(/\.ast$/i, '').toUpperCase());
 const parse = (x) => ({ officials: [...x.matchAll(/<officialType name="([^"]+)"/g)].map((m) => m[1]),
   parts: [...x.matchAll(/<part name="([^"]*)"[^>]*type="(\w+)"[^>]*>([\s\S]*?)<\/part>/g)].map((m) => ({ name: m[1], type: m[2], bigfile: /<bigfile name="([^"]+)"/.exec(m[3])?.[1], officials: [...m[3].matchAll(/<official name="([^"]+)"/g)].map((o) => o[1]) })) });
 const resolve = (bf) => (ours.has(bf.toUpperCase()) ? 'ours' : arcs[0].find(bf) ? 'stock qkl_fe2ig' : arcs[1].find(bf) ? 'stock qkl_misc' : 'MISSING');
 const ourXmls = new Map();
-for (const d of fs.readdirSync(OUT).filter((f) => f.startsWith('D3_DLC_'))) for (const f of fs.readdirSync(path.join(OUT, d))) { const m = /^([A-Z0-9]{6})_Pack0_MixAndMatch\.XML$/i.exec(f); if (m) ourXmls.set(m[1].toUpperCase(), path.join(OUT, d, f)); }
+for (const d of fs.readdirSync(OUT).filter((f) => f.startsWith(DLC_PREFIX))) for (const f of fs.readdirSync(path.join(OUT, d))) { const m = /^([A-Z0-9]{6})_Pack0_MixAndMatch\.XML$/i.exec(f); if (m) ourXmls.set(m[1].toUpperCase(), path.join(OUT, d, f)); }
 for (const f of extraXml) ourXmls.set(path.basename(f).slice(0, 6).toUpperCase(), f);
 const afterFile = arg('--archive-xml'), afterInstall = afterFile ? JSON.parse(fs.readFileSync(afterFile, 'utf8')) : null;
 const rows = [], summary = { slots: 0, archiveParts: 0, missing: 0, fallThrough: 0, replaced: 0, pickerMissing: [] };

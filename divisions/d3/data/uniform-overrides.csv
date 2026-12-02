@@ -1,6 +1,6 @@
 team,column,value,reason
 Washington (St. Louis),helmet_logo,text:WASHU,research says WASH U logo (U above WASH); the parser kept only WASH
 Wartburg,helmet_logo,text:W,research says orange W over a 'Knights' script; the parser took the quoted script word
-Mount Union,alt_helmet_logo,C:/Users/YOU/OneDrive/Desktop/FCS/Rosters/d3-2026/logos/mount-union.png,Eric 2026-11-30: alternate helmet with the earlier M shield mark (same metallic purple)
+Mount Union,alt_helmet_logo,${ROSTER}/logos/mount-union.png,Eric 2026-11-30: alternate helmet with the earlier M shield mark (same metallic purple)
 Mount Union,alt_helmet_name,Purple M,alternate helmet part name
 Mount Union,alt_helmet_token,MSHD,alternate helmet name token

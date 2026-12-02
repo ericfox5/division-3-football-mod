@@ -1,4 +1,4 @@
-// Real stadium names for the 126 D3 teams from the Wikipedia infobox of each program's football article.
+// Real stadium names for the division's teams from the Wikipedia infobox of each program's football article.
 //   node stadium-names.mjs [--refresh]
 // Reads research-teams-locked.csv, fetches "<school> <nickname> football" (hyphen and en dash spellings, redirects
 // followed; a Wikipedia search for the rest) and reads `Stadium` and `StadCapacity` from the article's
@@ -8,11 +8,12 @@
 // raw cache (wiki-cache.json) so reruns do not hit the network. A name is only "ok" when the article title contains
 // the nickname and "football"; everything else stays a placeholder for review.
 import fs from 'node:fs'; import path from 'node:path';
-const DESK = 'C:\\\\Users\\\\YOU\\OneDrive\\Desktop';
-const TEAMS = path.join(DESK, 'FCS', 'Rosters', 'd3-2026', 'research', 'd3-teams-locked.csv');
-const OUT = path.join(DESK, 'FCS', 'Rosters', 'd3-2026', 'control', 'stadiums');
+import { loadDivision } from '../division/division.mjs';
+const DIV = loadDivision();
+const TEAMS = DIV.rosterFile('teams');
+const OUT = DIV.rosterDir('control', 'stadiums');
 const CACHE = path.join(OUT, 'wiki-cache.json');
-const UA = 'd3-league-stadium-names/1.0 (research script)';
+const UA = `${DIV.identity.leagueTool}-stadium-names/1.0 (research script)`;
 
 function parseCsv(text) {
   const rows = []; let row = [], cell = '', q = false;
@@ -42,7 +43,7 @@ function infobox(wt, key) {
 }
 
 // infobox names too long for STAD.SNAM (39 characters), shortened from the same infobox text
-const SHORT = { Cortland: 'Grady Field' };
+const SHORT = DIV.map('stadium-names', 'team', 'stadium'); // hand corrections: data/stadium-names.csv
 const refresh = process.argv.includes('--refresh');
 fs.mkdirSync(OUT, { recursive: true });
 // cache: { pages: { title: wikitext|'' }, search: { team: [titles] }, resolved: { team: title } }

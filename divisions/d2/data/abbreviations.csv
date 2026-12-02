@@ -1,0 +1,130 @@
+# Team abbreviations (TEAM.TSNA, 2-4 characters, each used once). team = the name in the team list.
+# Drafted 2026-11-30; the doubtful ones (clashes settled by hand, made-up forms) are listed with the reason in
+# <roster folder>/control/abbreviations-to-review.csv for Eric.
+team,abbr
+Bloomsburg,BU
+California (PA),CALU
+Clarion,CLAR
+East Stroudsburg,ESU
+Edinboro,EDIN
+Gannon,GAN
+IUP,IUP
+Kutztown,KU
+Lock Haven,LHU
+Seton Hill,SHU
+Shepherd,SHEP
+Shippensburg,SHIP
+Slippery Rock,SRU
+West Chester,WCU
+Augustana (SD),AUG
+Bemidji State,BSU
+Concordia-St. Paul,CSP
+Mary,MARY
+Minnesota Duluth,UMD
+Minnesota State,MNSU
+Minnesota State-Moorhead,MSUM
+Minot State,MINO
+Northern State,NSU
+Sioux Falls,USF
+Wayne State (NE),WSC
+Winona State,WSU
+Albany State,ASU
+Benedict,BEN
+Central State (OH),CSU
+Edward Waters,EWU
+Kentucky State,KSU
+Savannah State,SSU
+Arkansas Tech,ATU
+East Central,ECU
+Harding,HU
+Henderson State,HSU
+Northwestern Oklahoma State,NWOS
+Oklahoma Baptist,OKBU
+Ouachita Baptist,OBU
+Southeastern Oklahoma State,SEOS
+Southern Arkansas,SAU
+Southwestern Oklahoma State,SWOS
+Central Missouri,UCM
+Central Oklahoma,UCO
+Emporia State,EMP
+Fort Hays State,FHSU
+Missouri Southern,MSSU
+Missouri Western,MWSU
+Nebraska-Kearney,UNK
+Northwest Missouri State,NWMS
+Pittsburg State,PSU
+Washburn,WU
+Northeastern State,NESU
+Angelo State,ANG
+Central Washington,CWU
+Midwestern State,MSU
+Texas A&M-Kingsville,TAMK
+UT Permian Basin,UTPB
+West Texas A&M,WT
+Western Oregon,WOU
+Black Hills State,BHSU
+Chadron State,CSC
+Colorado Mesa,CMU
+Colorado Mines,CSM
+CSU Pueblo,CSUP
+South Dakota Mines,SDM
+Western Colorado,WCOL
+Davenport,DAV
+Ferris State,FSU
+Grand Valley State,GVSU
+Michigan Tech,MTU
+Northern Michigan,NMU
+Roosevelt,ROOS
+Saginaw Valley State,SVSU
+Wayne State (MI),WAYN
+Delta State,DSU
+Valdosta State,VSU
+West Alabama,UWA
+Anderson (SC),AND
+Carson-Newman,CN
+Catawba,CAT
+Emory & Henry,E&H
+Lenoir-Rhyne,LRU
+Mars Hill,MHU
+Newberry,NEW
+Tusculum,TUS
+Wingate,WING
+Bowie State,BOW
+Fayetteville State,FAYS
+Johnson C. Smith,JCSU
+Virginia State,VAST
+Virginia Union,VUU
+Winston-Salem State,WSSU
+Chowan,CHOW
+Erskine,ERSK
+Ferrum,FERR
+North Greenville,NGU
+Shorter,SHOR
+UNC Pembroke,UNCP
+Charleston (WV),UCWV
+Concord,CONC
+Fairmont State,FAIR
+Frostburg State,FROS
+West Liberty,WLU
+Wheeling,WHL
+American International,AIC
+Assumption,AU
+Bentley,BENT
+Franklin Pierce,FPU
+Pace,PACE
+Southern Connecticut,SCSU
+Indianapolis,UIND
+McKendree,MCK
+Southwest Baptist,SBU
+Truman,TSU
+Upper Iowa,UIU
+William Jewell,WJC
+Ashland,ASH
+Findlay,FIND
+Hillsdale,HILL
+Lake Erie,LEC
+Northwood,NWD
+Ohio Dominican,ODU
+Thomas More,TMU
+Tiffin,TIFF
+Walsh,WAL

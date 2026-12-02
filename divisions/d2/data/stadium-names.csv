@@ -1,0 +1,9 @@
+# Stadium names set by hand where the Wikipedia infobox name is wrong or does not fit (tools/league/stadium-names.mjs).
+# STAD.SNAM holds 39 characters. Only used for teams whose Wikipedia article was found.
+team,stadium
+Davenport,Farmers Insurance Athletic Complex
+Frostburg State,Bobcat Stadium
+Virginia State,Rogers Stadium
+Bentley,Peter Yetten Football Stadium
+Ouachita Baptist,Cliff Harris Stadium
+Minnesota Duluth,James S. Malosky Stadium

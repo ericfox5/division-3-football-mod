@@ -1,5 +1,5 @@
-# Division III launcher art: the PS3_GAME PNGs RPCS3's game list and the XMB show (ICON0, PIC0, PIC1, PIC2), for the
-# disc copy and for the installed update (dev_hdd0/game/DIII00026). Read-only on the game, RPCS3 and the originals:
+# The division's launcher art (Division III by default): the PS3_GAME PNGs RPCS3's game list and the XMB show (ICON0, PIC0, PIC1, PIC2), for the
+# disc copy and for the installed update (dev_hdd0/game/<title id>). Read-only on the game, RPCS3 and the originals:
 # it reads the originals only for their size, mode and sha256 and writes only under --out.
 #
 # usage: python -I build_launcher.py [--out <dir>]
@@ -8,14 +8,16 @@ import argparse, hashlib, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from build_frontend import (font, text_center, fit_font, d3_mark, conf_logo, fit, paste_center, crop_alpha, dark_bg,
-                            CONF_ORDER, WHITE, RED)
+                            CONF_ORDER, WHITE, RED, DIV, ID, WORD, log_rule)
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np, cv2
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-DISC = r'C:\\Users\\YOU\Games\D3 Football\D3 Football\PS3_GAME'
-GAME = r'C:\\Users\\YOU\OneDrive\Desktop\desktop2\Desktop1\rpcs3-v0.0.29-15767-57324f17_win64\dev_hdd0\game\DIII00026'
-TURF = os.path.join(REPO, '.build', 'fields', 'base', 'CASTRF.png')   # the stock plain turf, as decoded for the fields
+# the originals (size, mode, sha256) are read from the base game, which no install changes: its disc folder and its
+# installed update (dev_hdd0/game/BLUS31159)
+DISC = DIV.path('baseGame', 'PS3_GAME')
+GAME = DIV.path('rpcs3', 'dev_hdd0', 'game', 'BLUS31159')
+TURF = DIV.build_dir('fields', 'base', 'CASTRF.png')   # the stock plain turf, as decoded for the fields
 BAND = [(98, 40, 130), (232, 100, 40), (0, 70, 130), (214, 34, 30), (120, 60, 150), (180, 30, 50), (0, 110, 80)]
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
@@ -60,7 +62,10 @@ def pic1(W=1920, H=1080):
     gd.ellipse((W * 0.18, H * 0.46, W * 0.82, H * 0.66), fill=(170, 190, 230, 46)); im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(70)))
     paste_center(im, d3_mark(860, 520), W / 2, H * 0.30)
     # conference marks on small cards, one row over the field
-    cell, gap = 96, 16; n = len(CONF_ORDER); x0 = (W - (n * cell + (n - 1) * gap)) / 2; cy = H * 0.71
+    # (the cards shrink when there are too many conferences for one row at full size)
+    gap = 16; n = len(CONF_ORDER); cell = min(96, int((W * 0.94 + gap) / max(1, n)) - gap)
+    if cell < 96: log_rule(f'{n} conference cards in the launcher row: card size {cell} px instead of 96')
+    x0 = (W - (n * cell + (n - 1) * gap)) / 2; cy = H * 0.71
     for i, k in enumerate(CONF_ORDER):
         card = Image.new('RGBA', (cell, cell), (0, 0, 0, 0)); ImageDraw.Draw(card).rounded_rectangle((0, 0, cell - 1, cell - 1), 14, fill=(246, 246, 244, 236))
         paste_center(card, fit(conf_logo(k), cell - 20, cell - 20), cell / 2, cell / 2)
@@ -74,8 +79,8 @@ def pic1(W=1920, H=1080):
 
 def icon0(rgba, W=320, H=176):
     im = navy_bg(W, H, seed=3); d = ImageDraw.Draw(im)
-    f, sp = fit_font(d, 'DIVISION III', 'Bold Condensed', W - 44, 58, 0.03)
-    y = 12; text_center(d, W / 2, y, 'DIVISION III', f, WHITE, spacing=sp)
+    f, sp = fit_font(d, WORD, 'Bold Condensed', W - 44, 58, 0.03)
+    y = 12; text_center(d, W / 2, y, WORD, f, WHITE, spacing=sp)
     y += round(f.size * 1.02); d.rectangle((W * 0.14, y, W * 0.86, y + 5), fill=RED); y += 12
     f2, sp2 = fit_font(d, 'FOOTBALL', 'Bold Condensed', W * 0.66, 48, 0.12)
     text_center(d, W / 2, y, 'FOOTBALL', f2, WHITE, spacing=sp2); y += round(f2.size * 1.02)
@@ -88,7 +93,7 @@ def icon0(rgba, W=320, H=176):
 def blank(size): return Image.new('RGBA', size, (0, 0, 0, 0))
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--out', default=os.path.join(REPO, '.build', 'frontend', 'launcher')); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--out', default=DIV.build_dir('frontend', 'launcher')); a = ap.parse_args()
     targets = [('PS3_GAME', DISC, 'ICON0.PNG'), ('PS3_GAME', DISC, 'PIC0.PNG'), ('PS3_GAME', DISC, 'PIC1.PNG'), ('PS3_GAME', DISC, 'PIC2.PNG'),
                ('game', GAME, 'ICON0.PNG'), ('game', GAME, 'PIC1.PNG')]
     made, entries = {}, []
@@ -108,8 +113,8 @@ def main():
         p = made[key]
         entries.append({'target': f'{tag}/{name}', 'file': os.path.relpath(p, a.out).replace(os.sep, '/'), 'size': [size[0], size[1]],
                         'mode': mode, 'bytes': os.path.getsize(p), 'sha256': sha(p), 'original_sha256': sha(orig)})
-    json.dump({'about': 'D3 launcher art (RPCS3 game list / XMB). target paths: PS3_GAME/<name> = disc copy, '
-                        'game/<name> = dev_hdd0/game/DIII00026. Built by tools/frontend/launcher/build_launcher.py.',
+    json.dump({'about': f'{ID["wordShort"]} launcher art (RPCS3 game list / XMB). target paths: PS3_GAME/<name> = disc copy, '
+                        f'game/<name> = dev_hdd0/game/{ID["titleId"]}. Built by tools/frontend/launcher/build_launcher.py.',
                'disc_root': DISC, 'game_root': GAME, 'files': entries}, open(os.path.join(a.out, 'manifest.json'), 'w'), indent=2)
     sheet(a.out, entries)
 

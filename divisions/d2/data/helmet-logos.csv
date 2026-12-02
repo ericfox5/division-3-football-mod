@@ -1,0 +1,4 @@
+# Real helmet marks instead of block-font text marks. Division II's research names the helmet mark itself
+# (research/d2-uniforms.csv helmet_mark_file: a team logo or one of the six logos/helmet decals; blank = no decal), so
+# nothing is needed here. Paths use ${ROSTER}.
+team,file,original,source,note,tint,tint_dark,outline

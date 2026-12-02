@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { SOURCE, TARGET } from './constants.ts';
+import { ID, DLC_FOLDER } from './division.ts';
 import { hasEntry, hex16, insertLogos, parseToc, readEntry, replaceEntry, replaceSlots, sha256, texInfo, texLabel, archiveSize, archiveTocOf, type Logo, type SlotStream } from './bgfa.ts';
 import { inflateSync } from 'node:zlib';
 import { parseTdb } from './lib/tdb/index.ts';
@@ -119,7 +120,7 @@ export async function uniformsStep(ctx: Ctx) {
   let copied = 0, kept = 0, bytes = 0;
   for (const [rel, want] of entries) {
     const r = safeRel(rel), folder = r.split(path.sep)[0]!;
-    if (!/^D3_DLC_[A-Z0-9_]+$/.test(folder) || r.split(path.sep).length !== 2) throw new Error(`uniform payload: ${rel} is not D3_DLC_<NAME>/<file>`);
+    if (!DLC_FOLDER.test(folder) || r.split(path.sep).length !== 2) throw new Error(`uniform payload: ${rel} is not ${ID.dlcPrefix}<NAME>/<file>`);
     folders.add(folder);
     const dst = path.join(dlc, r);
     let same = false; try { same = fs.statSync(dst).size === want.bytes && sha1File(dst) === want.sha1; } catch { /* not there */ }
@@ -334,7 +335,8 @@ export function launcherStep(ctx: Ctx) {
   if (!m.entries.length) { ctx.say('  the launcher payload lists no files yet'); return; }
   const inside = (f: string, dir: string) => { const r = path.relative(path.resolve(dir), path.resolve(f)); return !!r && !r.startsWith('..') && !path.isAbsolute(r); };
   const count = { written: 0, already: 0, refused: [] as string[], differs: [] as string[] };
-  for (const e of m.entries) {
+  const entries = ctx.discOnly ? m.entries.filter((e) => /^PS3_GAME\//i.test(e.target)) : m.entries;
+  for (const e of entries) {
     const dst = launcherTarget(ctx, e.target);
     if (inside(dst, ctx.src.disc) || inside(dst, ctx.src.hdd)) throw new Error(`launcher: ${dst} is inside ${SOURCE.title}'s own folders`);
     const bytes = st.read(safeRel(e.file));
@@ -361,7 +363,7 @@ export function launcherStep(ctx: Ctx) {
     if (sha256(fs.readFileSync(dst)) !== e.sha256) throw new Error(`${dst} does not read back`);
     ctx.say(`  ${have ? 'replaced' : 'created'} ${dst}`); count.written++;
   }
-  ctx.say(`  ${m.entries.length} files: ${count.written} ${ctx.dry ? 'would be written' : 'written'}, ${count.already} already in place, ${count.refused.length} refused`);
+  ctx.say(`  ${entries.length} files: ${count.written} ${ctx.dry ? 'would be written' : 'written'}, ${count.already} already in place, ${count.refused.length} refused`);
   if (count.differs.length) ctx.differ(`launcher art: ${count.differs.join(', ')} held another picture in this game; replaced (backed up)`);
   if (count.refused.length) { ctx.say(`  NOT replaced: ${count.refused.join(', ')}. The rest of the install goes on.`); ctx.differ(`launcher art NOT written: ${count.refused.join(', ')}`); }
 }

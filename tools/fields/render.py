@@ -1,4 +1,4 @@
-"""Painted D3 fields (plan B): one FIELD_COL image per team, at the size of that team's field texture.
+"""Painted fields (plan B): one FIELD_COL image per team, at the size of that team's field texture.
 
     python -I render.py all                   render every team -> .build\\fields\\png\\<FLID>.png (RGBA, portrait)
     python -I render.py some <team> ...        render only these teams
@@ -16,13 +16,16 @@ import csv, json, os, re, sys
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUILD = os.path.normpath(os.path.join(HERE, '..', '..', '.build', 'fields'))
-D3 = r'C:\\Users\\YOU\OneDrive\Desktop\FCS\Rosters\d3-2026'
+sys.path.insert(0, os.path.join(HERE, '..', 'division'))
+from division import load_division, strip_division_arg
+DIV = load_division(); strip_division_arg()
+BUILD = DIV.build_dir('fields')
+D3 = DIV.roster_dir()   # the division's roster folder
 FONT = r'C:\Windows\Fonts\ariblk.ttf'
 EZ_TOP, EZ_BOT, X0, X1, MID = (74, 220), (1699, 1844), 201, 987, 959
 LOGO_BOX = 270  # midfield logo fits a 270 px square at 1024 scale (about 18 yards)
-SAMPLES = ['Mount Union', 'Wisconsin-Whitewater', 'Mary Hardin-Baylor', 'William Paterson', 'McDaniel', 'Saint Francis',
-           'Johns Hopkins', 'Bowdoin', 'Muskingum', 'Washington (St. Louis)', 'Trinity (TX)', 'Linfield']
+SAMPLES = []  # the contact sheet's teams: division.json "fieldSamples", else the first 12 of the stadium plan
+
 
 
 def rgb(h):
@@ -68,7 +71,7 @@ def render(row, logo_path, base1024, width):
 
 def load():
     rows = list(csv.DictReader(open(os.path.join(D3, 'control', 'stadiums', 'stadiums.csv'), encoding='utf-8')))
-    logos = {r['team']: os.path.join(D3, r['file']) for r in csv.DictReader(open(os.path.join(D3, 'research', 'd3-logos.csv'), encoding='utf-8'))}
+    logos = {r['team']: os.path.join(D3, r['file']) for r in csv.DictReader(open(DIV.roster_file('logos'), encoding='utf-8'))}
     inv = json.load(open(os.path.join(BUILD, 'inventory.json'), encoding='utf-8'))
     base = Image.open(os.path.join(BUILD, 'base', 'CASTRF.png')).convert('RGB')
     return rows, logos, inv, base
@@ -85,7 +88,7 @@ def main():
             if not lp or not os.path.exists(lp): print('no logo for', r['team'])
             render(r, lp, base, w).save(os.path.join(out, r['FLID'] + '.png')); print(r['FLID'], w, r['team'])
         return
-    teams = names or SAMPLES; thumbs = []
+    teams = names or [t for t in (DIV.cfg.get('fieldSamples') or SAMPLES) if t in by] or [r['team'] for r in rows[:12]]; thumbs = []
     for t in teams:
         r = by[t]; p = os.path.join(BUILD, 'decoded', r['FLID'] + '.png')
         src = p if os.path.exists(p) else os.path.join(out, r['FLID'] + '.png')

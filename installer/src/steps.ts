@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { OWN_SAVES, SOURCE, TARGET, ownSavesBlock } from './constants.ts';
 import type { Changes } from './changes.ts';
+import { ID } from './division.ts';
 import { discSkip, hddSkip, planCopy, runCopy } from './copy.ts';
 import { setGame } from './games-yml.ts';
 import { enablePatches, mergePatches, type PatchEntry } from './patches.ts';
@@ -39,6 +40,8 @@ export interface Ctx {
   differ: (s: string) => void;
   /** asks the user a yes/no question; false when nobody can be asked (--yes, no console, dry run) */
   confirm?: (q: string) => Promise<boolean>;
+  /** the real-PS3 installer: only the game folder's own launcher art (PS3_GAME/*.PNG), nothing for dev_hdd0/game */
+  discOnly?: boolean;
 }
 export interface Step {
   n: number;
@@ -94,7 +97,7 @@ export const STEPS: Step[] = [
   { n: 6, title: "Conference logos and title-game logos (the copy's qkl_interface.ast and qkl_fe2ig.ast)", payload: 'conference', run: conferenceStep },
   { n: 7, title: 'Front-end art: title, loading and credits screens, loading images, menu tiles, news art', payload: 'frontend', run: frontendStep },
   { n: 8, title: "Painted fields (the copy's qkl_fe2ig.ast)", payload: 'fields', run: fieldsStep },
-  { n: 9, title: `Uniforms: D3_DLC folders in ${TARGET.serial}'s DLC folder`, payload: 'uniforms', run: uniformsStep },
+  { n: 9, title: `Uniforms: ${ID.dlcPrefix.replace(/_$/, '')} folders in ${TARGET.serial}'s DLC folder`, payload: 'uniforms', run: uniformsStep },
   { n: 10, title: 'Roster save', payload: 'roster', run: rosterStep },
   { n: 11, title: "Launcher art: the copy's icon and backgrounds in RPCS3's game list", payload: 'launcher', run: launcherStep },
   {

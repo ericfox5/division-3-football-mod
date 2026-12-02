@@ -101,3 +101,26 @@ test('enable then disable gives the original file back; CRLF kept', () => {
   assert.equal(off.text, before);
   assert.deepEqual(off.changed, names);
 });
+
+// Division III and Division II side by side in one RPCS3: each game has its own own-saves entry and its own switches
+test('side by side: D3 and D2 entries and switches live next to each other; removing one leaves the other', () => {
+  const D2 = { serial: 'DTWO00026', title: 'D2 Football', versions: ['01.00', '01.02'] };
+  const own = (g: typeof D3) => ({ name: `${g.title}: own save folders`, block: ownSavesBlock(g).replace(/"[^"]*: own save folders"/, `"${g.title}: own save folders"`), replace: true });
+  const shared = [{ name: 'Test: shipped fix', block: shipped }];
+  let pf = mergePatches(fx('imported_patch.yml'), HASH, [own(D3), ...shared], D3).text;
+  pf = mergePatches(pf, HASH, [own(D2), ...shared], D2).text;
+  let cf = enablePatches(fx('patch_config.yml'), HASH, [own(D3).name, 'Test: shipped fix'], D3).text;
+  cf = enablePatches(cf, HASH, [own(D2).name, 'Test: shipped fix'], D2).text;
+  // the D2 own-saves entry writes the same 7 addresses as D3's, with its own id
+  const d3Lines = ownSavesBlock(D3).split('\n').filter((l) => /utf8/.test(l)), d2Lines = ownSavesBlock(D2).split('\n').filter((l) => /utf8/.test(l));
+  assert.equal(d2Lines.length, 7);
+  assert.deepEqual(d2Lines, d3Lines.map((l) => l.replace('DIII00026', 'DTWO00026')));
+  assert.deepEqual(listedFor(pf, HASH, ['Test: shipped fix'], D3), ['Test: shipped fix']);
+  assert.deepEqual(listedFor(pf, HASH, ['Test: shipped fix'], D2), ['Test: shipped fix']);
+  for (const g of [D3, D2]) { assert.ok(isEnabled(cf, HASH, `${g.title}: own save folders`, g)); assert.ok(isEnabled(cf, HASH, 'Test: shipped fix', g)); }
+  // taking D2 out leaves D3 working
+  const pf2 = unlistPatches(pf, HASH, [own(D2).name, 'Test: shipped fix'], D2).text, cf2 = disablePatches(cf, HASH, [own(D2).name, 'Test: shipped fix'], D2).text;
+  assert.deepEqual(listedFor(pf2, HASH, [own(D3).name, 'Test: shipped fix'], D3), [own(D3).name, 'Test: shipped fix']);
+  assert.ok(isEnabled(cf2, HASH, own(D3).name, D3) && !isEnabled(cf2, HASH, own(D2).name, D2));
+  assert.equal(listedFor(pf2, HASH, ['Test: shipped fix'], D2).length, 0);
+});

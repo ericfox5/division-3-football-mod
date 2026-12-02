@@ -13,12 +13,16 @@ import { homeUser } from '../src/rpcs3.ts';
 import { readSfo, setSfoStrings } from '../src/sfo.ts';
 import type { Ctx } from '../src/steps.ts';
 import { LEAGUE_HASH, fakeDds, makeArchives } from './bgfa-fixture.ts';
+import { TARGET } from '../src/constants.ts';
+import { ID } from '../src/division.ts';
+// the division under test (DIVISION=d2 npm test): its title id and DLC folder prefix
+const SER = TARGET.serial, DLC = `${ID.dlcPrefix}TEST`;
 
 const sha1 = (b: Buffer) => createHash('sha1').update(b).digest('hex');
 
 function world(opts: { users?: string[] } = {}) {
   const root = fs.mkdtempSync(path.join(import.meta.dirname, '..', '..', '.scratch', 'steps-'));
-  const rpcs3 = path.join(root, 'rpcs3'), hdd0 = path.join(rpcs3, 'dev_hdd0'), dest = path.join(root, 'D3 Football'), destHdd = path.join(hdd0, 'game', 'DIII00026');
+  const rpcs3 = path.join(root, 'rpcs3'), hdd0 = path.join(rpcs3, 'dev_hdd0'), dest = path.join(root, 'D3 Football'), destHdd = path.join(hdd0, 'game', SER);
   for (const u of opts.users ?? ['00000001']) fs.mkdirSync(path.join(hdd0, 'home', u, 'savedata'), { recursive: true });
   fs.mkdirSync(path.join(dest, 'PS3_GAME', 'USRDIR'), { recursive: true }); fs.writeFileSync(path.join(rpcs3, 'rpcs3.exe'), '');
   const a = makeArchives();
@@ -32,8 +36,8 @@ function world(opts: { users?: string[] } = {}) {
   put('logos/logo-005.zdds', raw);
   put('logos/manifest.json', JSON.stringify({ format: 'zlib-dds', scorebug: true, logos: [{ tlgl: 5, team: 'Test College', file: 'logo-005.zdds', sha256: sha256(raw), bytes: raw.length, usize: dds.length }], missing: ['Nowhere State'] }));
   const u1 = randomBytes(3000), u2 = Buffer.from('<root/>');
-  put('uniforms/D3_DLC_TEST/TESTXX_HELMET_2026_RED_big.ast', u1); put('uniforms/D3_DLC_TEST/TESTXX_Pack0_MixAndMatch.XML', u2);
-  put('uniforms/manifest.json', JSON.stringify({ files: { 'D3_DLC_TEST/TESTXX_HELMET_2026_RED_big.ast': { sha1: sha1(u1), bytes: u1.length }, 'D3_DLC_TEST/TESTXX_Pack0_MixAndMatch.XML': { sha1: sha1(u2), bytes: u2.length } } }));
+  put(`uniforms/${DLC}/TESTXX_HELMET_2026_RED_big.ast`, u1); put(`uniforms/${DLC}/TESTXX_Pack0_MixAndMatch.XML`, u2);
+  put('uniforms/manifest.json', JSON.stringify({ files: { [`${DLC}/TESTXX_HELMET_2026_RED_big.ast`]: { sha1: sha1(u1), bytes: u1.length }, [`${DLC}/TESTXX_Pack0_MixAndMatch.XML`]: { sha1: sha1(u2), bytes: u2.length } } }));
   const save = 'BLUS31159-ROSTER-TEST', usr = randomBytes(1000), sfo = setSfoStrings(saveSfo(), { SAVEDATA_DIRECTORY: save });
   put(`roster/${save}/USR-DATA`, usr); put(`roster/${save}/PARAM.SFO`, sfo);
   put('roster/manifest.json', JSON.stringify({ saves: [{ dir: save, files: { 'USR-DATA': { sha256: sha256(usr), bytes: usr.length }, 'PARAM.SFO': { sha256: sha256(sfo), bytes: sfo.length } } }] }));
@@ -86,11 +90,11 @@ test('logos and league in a dry run change nothing', () => {
 });
 test('uniforms: copied into the copy DLC folder with sha1 checks; a damaged file is replaced on the next run', async () => {
   const w = world(); await uniformsStep(w.ctx());
-  const f = path.join(w.destHdd, 'USRDIR', 'DLC', 'D3_DLC_TEST', 'TESTXX_HELMET_2026_RED_big.ast');
+  const f = path.join(w.destHdd, 'USRDIR', 'DLC', DLC, 'TESTXX_HELMET_2026_RED_big.ast');
   assert.ok(fs.readFileSync(f).equals(w.u1));
   fs.writeFileSync(f, Buffer.alloc(w.u1.length)); await uniformsStep(w.ctx());
   assert.ok(fs.readFileSync(f).equals(w.u1)); assert.match(w.log.at(-1)!, /1 copied/);
-  fs.writeFileSync(path.join(w.pay, 'uniforms', 'D3_DLC_TEST', 'TESTXX_HELMET_2026_RED_big.ast'), Buffer.alloc(w.u1.length));
+  fs.writeFileSync(path.join(w.pay, 'uniforms', DLC, 'TESTXX_HELMET_2026_RED_big.ast'), Buffer.alloc(w.u1.length));
   fs.rmSync(f);
   await assert.rejects(uniformsStep(w.ctx()), /sha1/);
 });
@@ -104,32 +108,32 @@ test('roster: user detection', () => {
   const none = world({ users: ['00000003', '00000004'] }); assert.match((homeUser(none.rpcs3, none.hdd0) as { error: string }).error, /--user/);
 });
 test('roster: names and SAVEDATA_DIRECTORY follow the folder name', () => {
-  assert.deepEqual(rosterNames('BLUS31159-ROSTER-X', 'both'), ['BLUS31159-ROSTER-X', 'DIII00026-ROSTER-X']);
-  assert.deepEqual(rosterNames('BLUS31159-ROSTER-X', 'target'), ['DIII00026-ROSTER-X']);
+  assert.deepEqual(rosterNames('BLUS31159-ROSTER-X', 'both'), ['BLUS31159-ROSTER-X', `${SER}-ROSTER-X`]);
+  assert.deepEqual(rosterNames('BLUS31159-ROSTER-X', 'target'), [`${SER}-ROSTER-X`]);
   const files = new Map([['PARAM.SFO', setSfoStrings(saveSfo(), { SAVEDATA_DIRECTORY: 'BLUS31159-ROSTER-X' })]]);
-  assert.equal(readSfo(saveFilesFor(files, 'DIII00026-ROSTER-X').get('PARAM.SFO')!).SAVEDATA_DIRECTORY, 'DIII00026-ROSTER-X');
+  assert.equal(readSfo(saveFilesFor(files, `${SER}-ROSTER-X`).get('PARAM.SFO')!).SAVEDATA_DIRECTORY, `${SER}-ROSTER-X`);
 });
-test('roster: the default installs only the DIII00026 name', async () => {
+test('roster: the default installs only the new title id name', async () => {
   const w = world(); await rosterStep(w.ctx());
   const sd = path.join(w.hdd0, 'home', '00000001', 'savedata');
-  assert.ok(fs.existsSync(path.join(sd, 'DIII00026-ROSTER-TEST', 'USR-DATA')));
+  assert.ok(fs.existsSync(path.join(sd, `${SER}-ROSTER-TEST`, 'USR-DATA')));
   assert.ok(!fs.existsSync(path.join(sd, 'BLUS31159-ROSTER-TEST')), 'nothing added to NCAA Football 14 saves');
 });
 test('roster: "both" installs both names; asks before replacing a different save; --force backs it up first', async () => {
   const w = world(), both = { rosterPrefix: 'both' as const }; await rosterStep(w.ctx(both));
   const sd = path.join(w.hdd0, 'home', '00000001', 'savedata');
-  for (const n of ['BLUS31159-ROSTER-TEST', 'DIII00026-ROSTER-TEST']) {
+  for (const n of ['BLUS31159-ROSTER-TEST', `${SER}-ROSTER-TEST`]) {
     assert.ok(fs.readFileSync(path.join(sd, n, 'USR-DATA')).equals(w.usr));
     assert.equal(readSfo(fs.readFileSync(path.join(sd, n, 'PARAM.SFO'))).SAVEDATA_DIRECTORY, n);
   }
   await rosterStep(w.ctx(both)); assert.match(w.log.at(-1)!, /already installed/);
-  const mine = Buffer.from('a dynasty the player saved'); fs.writeFileSync(path.join(sd, 'DIII00026-ROSTER-TEST', 'USR-DATA'), mine);
+  const mine = Buffer.from('a dynasty the player saved'); fs.writeFileSync(path.join(sd, `${SER}-ROSTER-TEST`, 'USR-DATA'), mine);
   await rosterStep(w.ctx(both)); assert.ok(w.log.some((l) => /kept as it is/.test(l)), 'nobody to ask: the save is kept');
-  await rosterStep(w.ctx({ ...both, confirm: async () => false })); assert.ok(fs.readFileSync(path.join(sd, 'DIII00026-ROSTER-TEST', 'USR-DATA')).equals(mine), 'answer no: kept');
-  assert.ok(fs.readFileSync(path.join(sd, 'DIII00026-ROSTER-TEST', 'USR-DATA')).equals(mine), 'not touched without --force');
+  await rosterStep(w.ctx({ ...both, confirm: async () => false })); assert.ok(fs.readFileSync(path.join(sd, `${SER}-ROSTER-TEST`, 'USR-DATA')).equals(mine), 'answer no: kept');
+  assert.ok(fs.readFileSync(path.join(sd, `${SER}-ROSTER-TEST`, 'USR-DATA')).equals(mine), 'not touched without --force');
   await rosterStep(w.ctx({ ...both, force: true }));
-  assert.ok(fs.readFileSync(path.join(sd, 'DIII00026-ROSTER-TEST', 'USR-DATA')).equals(w.usr));
-  assert.ok(fs.readFileSync(path.join(w.root, 'backups', 'roster', 'DIII00026-ROSTER-TEST', 'USR-DATA')).equals(mine));
+  assert.ok(fs.readFileSync(path.join(sd, `${SER}-ROSTER-TEST`, 'USR-DATA')).equals(w.usr));
+  assert.ok(fs.readFileSync(path.join(w.root, 'backups', 'roster', `${SER}-ROSTER-TEST`, 'USR-DATA')).equals(mine));
 });
 test('a step whose payload is missing says so and does nothing', () => {
   const w = world(); fs.rmSync(path.join(w.pay, 'league'), { recursive: true });

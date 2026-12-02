@@ -1,19 +1,25 @@
 // The dynasty template half of the league: a rewritten copy of qkl_misc.ast entry 90790d429152c000 (the DB a new
 // dynasty starts from: CONF, DIVI, CSST schedule styles, SCRT conference membership, CNFR conference rules/rivals, BOWL
 // title games and bowls, plus ~170 tables this tool does not touch) for a layout, with the same slot assignment as the
-// D3CTRL roster save. Output (written only under <out>\template):
+// control roster save (D3CTRL for Division III). Output (written only under <out>\template):
 //   qkl_misc.90790d429152c000.bin   the new entry, same length as the original (in-place rewrite)
 //   manifest.json                   archive, entry hash, offset, size, original / new sha256, method
 //   diff.csv, verify.txt, CSST.csv, SCRT.csv, CNFR.csv, BOWL.csv, CONF.csv, DIVI.csv, INSTALL.md
-// The archive is only read (the D3 Football copy, falling back to the RPCS3 install); nothing is written into it.
+// The archive is only read (the installed copy, falling back to the base game: division.json paths); nothing is written into it.
 import { existsSync, mkdirSync, readFileSync, writeFileSync, openSync, closeSync, statSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseTdb, serializeTdb, verifyTdb, type TdbFile, type TdbTable } from './lib.ts';
 import { archiveToc } from '../../../football-sim-project/bridge/src/stda.ts';
-import { PATHS, TEMPLATE_HASH, makePlan, applyConfDivi, applyStadiums, stadiumValues, readSave, guardWrite, writeCsv, dumpTable, findRow, sha, parseCsv, type Plan } from './league.ts';
-import { SCHEDULE_STYLES, KNOWN_STYLES, RIVAL_RUIDS } from './data.ts';
+import { PATHS, CONTROL_SAVE, TEMPLATE_HASH, makePlan, applyConfDivi, applyStadiums, stadiumValues, readSave, guardWrite, writeCsv, dumpTable, findRow, sha, parseCsv, type Plan } from './league.ts';
+import { SCHEDULE_STYLES, KNOWN_STYLES, RIVAL_RUIDS, DEFAULT_LAYOUT, DIV } from './data.ts';
 
-const RPCS3_MISC = 'C:\\\\Users\\\\YOU\\OneDrive\\Desktop\\desktop2\\Desktop1\\rpcs3-v0.0.29-15767-57324f17_win64\\dev_hdd0\\disc\\BLUS31159-[NCAA Football 14]\\PS3_GAME\\USRDIR\\qkl_misc.ast';
+const RPCS3_MISC = PATHS.baseMiscAst; // the base game's qkl_misc.ast
+const ID = DIV.identity, CTRL = ID.saves.control;
+// Slots whose teams are not listed in SCRT (no conference schedule, like the FCS build's Independents): the at-large
+// group's slot and the slot the filler rows of unused team slots sit on.
+// every conference slot in use: the layout's, plus the filler slot when it is not one of them
+const usedSlots = (plan: Plan) => [...new Set([...plan.layout.slots.map((s) => s.cgid), ...(plan.fillers.length ? [DIV.unusedSlots!.cgid] : [])])];
+const unlistedSlots = (plan: Plan) => new Set([...plan.layout.slots.filter((s) => s.atLarge).map((s) => s.cgid), ...(plan.fillers.length ? [DIV.unusedSlots!.cgid] : [])]);
 const ENTRY_FILE = `qkl_misc.${TEMPLATE_HASH.toString(16).padStart(16, '0')}.bin`;
 const NONE = 1023;
 const EDITED = ['CONF', 'DIVI', 'CSST', 'SCRT', 'CNFR', 'BOWL', 'STAD', 'NEUT', 'NESG'];
@@ -37,14 +43,14 @@ const isChampionship = (t: TdbTable, i: number) => Number(t.get(i, 'BCI1')) === 
 export function applyTemplate(file: TdbFile, plan: Plan): string[] {
   const notes: string[] = [];
   const styles = SCHEDULE_STYLES[plan.layout.name]; if (!styles) throw new Error(`no schedule styles for layout ${plan.layout.name}`);
-  const slots = plan.layout.slots.map((s) => s.cgid);
+  const slots = usedSlots(plan); const unlisted = unlistedSlots(plan);
   // CONF / DIVI: exactly as in the roster save
   const cd = applyConfDivi(file, plan); notes.push(...cd.conf, ...cd.divi);
   // CSST: one row per slot (the table is full at 12 and covers exactly the 12 slots of slots12)
   const cs = file.table('CSST');
   for (const cg of slots) {
     const i = findRow(cs, 'CGID', cg); if (i < 0) throw new Error(`CSST has no row for CGID ${cg} (the table holds ${cs.header.maxRecords})`);
-    const st = styles[cg]; if (st === undefined) throw new Error(`no schedule style for CGID ${cg}`);
+    const st = styles[cg] ?? (unlisted.has(cg) ? '' : undefined); if (st === undefined) throw new Error(`no schedule style for CGID ${cg}`);
     if (st && !KNOWN_STYLES.includes(st)) throw new Error(`unknown schedule style ${st}`);
     cs.set(i, 'STNA', st); cs.set(i, 'RVPF', 0);
   }
@@ -52,7 +58,7 @@ export function applyTemplate(file: TdbFile, plan: Plan): string[] {
   // build's Independents; a slot without rows (CGID 14) gets 16 appended (the table is fixed-size, 176 of 192 used)
   const sc = file.table('SCRT');
   for (const cg of slots) {
-    const members = cg === 5 ? [] : plan.teams.filter((t) => t.cgid === cg).map((t) => t.tgid).sort((a, b) => a - b);
+    const members = unlisted.has(cg) ? [] : plan.teams.filter((t) => t.cgid === cg).map((t) => t.tgid).sort((a, b) => a - b);
     if (members.length > 16) throw new Error(`CGID ${cg}: ${members.length} members, SCRT holds 16`);
     let rows: number[] = []; for (let i = 0; i < sc.recordCount; i++) if (Number(sc.get(i, 'CGID')) === cg) rows.push(i);
     if (!rows.length) { for (let k = 0; k < 16; k++) rows.push(sc.appendRecord({ CGID: cg })); notes.push(`SCRT: 16 rows appended for CGID ${cg} (${sc.recordCount}/${sc.header.maxRecords})`); }
@@ -77,7 +83,7 @@ export function applyTemplate(file: TdbFile, plan: Plan): string[] {
   if (bad.length) throw new Error(`BOWL tie-ins to unused conference slots: ${bad.join(', ')}`);
   // STAD: the 126 home stadiums exactly as in the roster save (stadium model, run-time field, name), so a dynasty that
   // takes STAD from the template agrees with the roster
-  applyStadiums(file, plan); notes.push('STAD: 126 home stadium rows set from the stadium plan (control/stadiums/stadiums.csv)');
+  applyStadiums(file, plan); notes.push(`STAD: ${plan.teams.length} home stadium rows set from the stadium plan (control/stadiums/stadiums.csv)`);
   // NEUT / NESG: the FCS mod's neutral-site classics (SGID, NSFT/NSST = the two TGIDs): Magic City Classic at Legion
   // Field (280), Florida Classic (278), Bayou Classic (184) and State Fair Classic (257). The game sends any meeting of
   // the pair there, Play Now included (seen 2026-11-30: UW-Stevens Point at Cortland, TGIDs 27 and 91, was played at
@@ -88,9 +94,9 @@ export function applyTemplate(file: TdbFile, plan: Plan): string[] {
 
 // ---------------------------------------------------------------- build
 function outDir(f: Map<string, string>) { return join(f.get('out') ?? PATHS.out, 'template'); }
-function sourceArchive(f: Map<string, string>) { const a = f.get('archive') ?? (existsSync(PATHS.miscAst) ? PATHS.miscAst : RPCS3_MISC); return a; }
+function sourceArchive(f: Map<string, string>) { const a = f.get('archive') ?? (existsSync(RPCS3_MISC) ? RPCS3_MISC : PATHS.miscAst); return a; } // the base game first: the installed copy may already hold this build
 export function templateBuild(f: Map<string, string>): void {
-  const layoutName = f.get('layout') ?? 'slots12'; const out = outDir(f); guardWrite(out); mkdirSync(out, { recursive: true });
+  const layoutName = f.get('layout') ?? DEFAULT_LAYOUT; const out = outDir(f); guardWrite(out); mkdirSync(out, { recursive: true });
   const src = readTemplate(sourceArchive(f));
   const plan = makePlan(readSave(f.get('base') ?? PATHS.base).file, layoutName);
   checkSlotsCsv(plan, f);
@@ -102,7 +108,7 @@ export function templateBuild(f: Map<string, string>): void {
   writeFileSync(join(out, ENTRY_FILE), bytes);
   const alt = existsSync(RPCS3_MISC) && RPCS3_MISC !== src.archive ? readTemplate(RPCS3_MISC) : null;
   const manifest = {
-    tool: 'd3-league template', created: new Date().toISOString(), layout: layoutName,
+    tool: `${ID.leagueTool} template`, created: new Date().toISOString(), layout: layoutName,
     archive: 'PS3_GAME/USRDIR/qkl_misc.ast', entryHash: TEMPLATE_HASH.toString(16).padStart(16, '0'), entryIndex: src.index,
     stored: 'uncompressed (csize = usize)', size: src.size, offsetInSource: src.off, sourceArchive: src.archive, sourceArchiveBytes: statSync(src.archive).size,
     originalSha256: src.sha, newSha256: sha(bytes), file: ENTRY_FILE,
@@ -128,7 +134,7 @@ function checkSlotsCsv(plan: Plan, f: Map<string, string>): void {
   const p = join(f.get('out') ?? PATHS.out, 'slots.csv'); if (!existsSync(p)) throw new Error(`${p} missing: build the roster save first`);
   const rows = parseCsv(readFileSync(p, 'utf8')); const by = new Map(rows.map((r) => [r.team!, r]));
   const off = plan.teams.filter((t) => { const r = by.get(t.team); return !r || Number(r.tgid) !== t.tgid || Number(r.cgid) !== t.cgid || Number(r.dgid) !== t.dgid; });
-  if (rows.length !== 126 || off.length) throw new Error(`slots.csv disagrees with the plan: ${off.map((t) => t.team).slice(0, 5).join(', ')}`);
+  if (rows.length !== plan.teams.length || off.length) throw new Error(`slots.csv disagrees with the plan: ${off.map((t) => t.team).slice(0, 5).join(', ')}`);
 }
 function keyOf(t: TdbTable, i: number): string {
   switch (t.name) {
@@ -152,7 +158,7 @@ function diffRows(a: TdbFile, b: TdbFile): Record<string, unknown>[] {
 
 // ---------------------------------------------------------------- verify
 export function templateVerify(f: Map<string, string>): void {
-  const layoutName = f.get('layout') ?? 'slots12'; const out = outDir(f);
+  const layoutName = f.get('layout') ?? DEFAULT_LAYOUT; const out = outDir(f);
   const src = readTemplate(sourceArchive(f)); const nb = new Uint8Array(readFileSync(join(out, ENTRY_FILE)));
   const mf = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'));
   const o = parseTdb(src.bytes), n = parseTdb(nb); const plan = makePlan(readSave(f.get('base') ?? PATHS.base).file, layoutName);
@@ -167,17 +173,17 @@ export function templateVerify(f: Map<string, string>): void {
   ok.push(`every table decodes (${cells} cells read)`);
   const same = n.tables.filter((t) => !EDITED.includes(t.name)).filter((t) => { const u = o.table(t.name); return t.recordCount === u.recordCount && Buffer.from(t.data).equals(Buffer.from(u.data)) && Buffer.from(t.index).equals(Buffer.from(u.index)); });
   check(same.length === n.tables.length - EDITED.length, `the ${n.tables.length - EDITED.length} other tables are byte-identical to the original`);
-  // CONF / DIVI = the D3CTRL roster save's
-  const ctrl = readSave(join(f.get('out') ?? PATHS.out, 'BLUS31159-ROSTER-D3CTRL')).file;
-  for (const name of ['CONF', 'DIVI']) { const a = n.table(name), b = ctrl.table(name); const diff: string[] = []; for (let i = 0; i < a.recordCount; i++) for (const fd of a.fields) if (a.get(i, fd.name) !== b.get(i, fd.name)) diff.push(`${i}.${fd.name}`); check(a.recordCount === b.recordCount && !diff.length, `${name} equals the D3CTRL roster save's ${name}${diff.length ? ': ' + diff.slice(0, 4).join(', ') : ''}`); }
+  // CONF / DIVI = the control roster save's
+  const ctrl = readSave(join(f.get('out') ?? PATHS.out, CONTROL_SAVE)).file;
+  for (const name of ['CONF', 'DIVI']) { const a = n.table(name), b = ctrl.table(name); const diff: string[] = []; for (let i = 0; i < a.recordCount; i++) for (const fd of a.fields) if (a.get(i, fd.name) !== b.get(i, fd.name)) diff.push(`${i}.${fd.name}`); check(a.recordCount === b.recordCount && !diff.length, `${name} equals the ${CTRL} roster save's ${name}${diff.length ? ': ' + diff.slice(0, 4).join(', ') : ''}`); }
   // CSST
-  const styles = SCHEDULE_STYLES[layoutName]!; const cs = n.table('CSST'); const slots = plan.layout.slots.map((s) => s.cgid);
+  const styles: Record<number, string> = { ...Object.fromEntries([...unlistedSlots(plan)].map((c) => [c, ''])), ...SCHEDULE_STYLES[layoutName]! }; const cs = n.table('CSST'); const slots = usedSlots(plan);
   const csOk = slots.every((c) => { const i = findRow(cs, 'CGID', c); return i >= 0 && cs.get(i, 'STNA') === styles[c] && Number(cs.get(i, 'RVPF')) === 0; }) && [...Array(cs.recordCount).keys()].every((i) => { const s = String(cs.get(i, 'STNA')); return s === '' || KNOWN_STYLES.includes(s); });
   check(csOk, `CSST: ${slots.map((c) => `${c}=${styles[c] || '(blank)'}`).join(', ')}; every style is one the 1.02 ELF names`);
   // SCRT
   const sc = n.table('SCRT'); const listed = new Map<number, number>(); const bySlot = new Map<number, number[]>(); let scrtOk = true;
   for (let i = 0; i < sc.recordCount; i++) { const c = Number(sc.get(i, 'CGID')), tg = Number(sc.get(i, 'TGID')); if (!slots.includes(c)) scrtOk = false; if (Number(sc.get(i, 'TIDR')) !== tg) scrtOk = false; if (tg) { listed.set(tg, (listed.get(tg) ?? 0) + 1); bySlot.set(c, [...(bySlot.get(c) ?? []), tg]); } }
-  const expect = plan.teams.filter((t) => t.cgid !== 5);
+  const unlisted = unlistedSlots(plan); const expect = plan.teams.filter((t) => !unlisted.has(t.cgid));
   for (const t of expect) if (listed.get(t.tgid) !== 1 || !bySlot.get(t.cgid)?.includes(t.tgid)) scrtOk = false;
   check(scrtOk && listed.size === expect.length, `SCRT: ${sc.recordCount}/${sc.header.maxRecords} rows; each of the ${expect.length} conference teams listed once on its slot, at-large unlisted, no other TGID (${[...bySlot].sort((a, b) => a[0] - b[0]).map(([c, l]) => `${c}:${l.length}`).join(' ')})`);
   const counts = new Map<number, number>(); for (let i = 0; i < sc.recordCount; i++) { const c = Number(sc.get(i, 'CGID')); counts.set(c, (counts.get(c) ?? 0) + 1); }
@@ -194,12 +200,12 @@ export function templateVerify(f: Map<string, string>): void {
     if (isChampionship(bw, i)) { const s = plan.layout.slots.find((x) => x.cgid === Number(bw.get(i, 'BCI1'))); if (!s || bw.get(i, 'BNME') !== `${s.cnam} Championship`) bwOk = false; champs.push(`${bw.get(i, 'BCI1')}:${bw.get(i, 'BNME')}`); }
     else if (bw.get(i, 'BNME') !== bo.get(i, 'BNME')) bwOk = false;
   }
-  check(bwOk, `BOWL: ${bw.recordCount} rows kept with the same ids, sites, weeks and tie-ins (all to D3 slots or the national title slot 17); championship rows: ${champs.join('; ')}`);
-  // STAD: the 126 home rows carry the roster save's values; every other STAD row and field is the original's
+  check(bwOk, `BOWL: ${bw.recordCount} rows kept with the same ids, sites, weeks and tie-ins (all to ${ID.wordShort} slots or the national title slot 17); championship rows: ${champs.join('; ')}`);
+  // STAD: the home rows carry the roster save's values; every other STAD row and field is the original's
   { const st = n.table('STAD'), so = o.table('STAD'), cs = ctrl.table('STAD'); const sg = new Set(plan.teams.map((t) => t.stadium.sgid)); const bad: string[] = [];
     for (const t of plan.teams) { const i = findRow(st, 'SGID', t.stadium.sgid), c = findRow(cs, 'SGID', t.stadium.sgid); for (const k of Object.keys(stadiumValues(t))) if (st.get(i, k) !== cs.get(c, k)) bad.push(`${t.team}.${k}`); }
     for (let i = 0; i < st.recordCount; i++) for (const fd of st.fields) { const home = sg.has(Number(st.get(i, 'SGID'))); if (home && Object.keys(stadiumValues(plan.teams[0]!)).includes(fd.name)) continue; if (st.get(i, fd.name) !== so.get(i, fd.name)) bad.push(`SGID ${st.get(i, 'SGID')}.${fd.name}`); }
-    check(st.recordCount === so.recordCount && !bad.length, `STAD: the 126 home rows equal the D3CTRL roster save's (${Object.keys(stadiumValues(plan.teams[0]!)).join(' ')}); all other rows and fields as the original${bad.length ? ': ' + bad.slice(0, 5).join(', ') : ''}`); }
+    check(st.recordCount === so.recordCount && !bad.length, `STAD: the ${plan.teams.length} home rows equal the ${CTRL} roster save's (${Object.keys(stadiumValues(plan.teams[0]!)).join(' ')}); all other rows and fields as the original${bad.length ? ': ' + bad.slice(0, 5).join(', ') : ''}`); }
   check(n.table('NEUT').recordCount === 0 && n.table('NESG').recordCount === 0, `NEUT and NESG empty (the FCS neutral-site classics removed; original ${o.table('NEUT').recordCount}/${o.table('NESG').recordCount} rows)`);
   const lines = [`template-verify ${join(out, ENTRY_FILE)} (layout ${layoutName})`, ...ok.map((m) => `  ok   ${m}`), ...fails.map((m) => `  FAIL ${m}`), fails.length ? `${fails.length} FAILED` : 'all checks passed'];
   writeFileSync(join(out, 'verify.txt'), lines.join('\r\n') + '\r\n', 'utf8'); console.log(lines.join('\n'));

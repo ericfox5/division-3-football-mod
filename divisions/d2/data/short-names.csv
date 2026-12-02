@@ -1,0 +1,24 @@
+# Shorter forms for names longer than their field: TDNA holds 22 bytes, TLNA 17. A name that is still too long is cut and reported.
+team,field,value
+Minnesota State-Moorhead,TDNA,Minnesota St-Moorhead
+Northwestern Oklahoma State,TDNA,NW Oklahoma State
+Southeastern Oklahoma State,TDNA,SE Oklahoma State
+Southwestern Oklahoma State,TDNA,SW Oklahoma State
+Northwest Missouri State,TDNA,Northwest Missouri St
+American International,TLNA,American Int'l
+Central State (OH),TLNA,Central St. (OH)
+Central Washington,TLNA,Central Wash.
+Concordia-St. Paul,TLNA,Concordia-St Paul
+Fayetteville State,TLNA,Fayetteville St.
+Grand Valley State,TLNA,Grand Valley St.
+Minnesota State-Moorhead,TLNA,MSU Moorhead
+Northeastern State,TLNA,Northeastern St.
+Northwest Missouri State,TLNA,NW Missouri St.
+Northwestern Oklahoma State,TLNA,NW Oklahoma St.
+Saginaw Valley State,TLNA,Saginaw Valley
+South Dakota Mines,TLNA,S. Dakota Mines
+Southeastern Oklahoma State,TLNA,SE Oklahoma St.
+Southern Connecticut,TLNA,Southern Conn.
+Southwestern Oklahoma State,TLNA,SW Oklahoma St.
+Texas A&M-Kingsville,TLNA,A&M-Kingsville
+Winston-Salem State,TLNA,Winston-Salem St.

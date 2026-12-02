@@ -13,16 +13,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sea from 'node:sea';
 import { ZipFile } from './zip.ts';
+import { DIVISION_KEY } from './division.ts';
 
 declare const __dirname: string | undefined;
 const installerDir = (): string => path.resolve(typeof __dirname === 'string' ? __dirname : import.meta.dirname, '..');
 export const inExe = (): boolean => { try { return sea.isSea(); } catch { return false; } };
-export const DATA_FOLDER = 'D3-Football-data';
+import { ID } from './division.ts';
+export const DATA_FOLDER = ID.dataFolder; // Division III: D3-Football-data
 
 /** A packed file of the build (generated/patches.json, generated/payload-index.json). */
 export function asset(key: string): Buffer | null {
   if (inExe()) { try { return Buffer.from(sea.getRawAsset(key) as ArrayBuffer); } catch { return null; } }
-  try { return fs.readFileSync(path.join(installerDir(), key)); } catch { return null; }
+  // from the repo: Division III's generated/, another division's generated-<key>/
+  const k = DIVISION_KEY === 'd3' ? key : key.replace(/^generated\//, `generated-${DIVISION_KEY}/`);
+  try { return fs.readFileSync(path.join(installerDir(), k)); } catch { return null; }
 }
 
 export interface PayloadIndex { steps: Record<string, { mode: 'embedded' | 'side'; files: string[]; bytes: number }> }
@@ -79,7 +83,8 @@ export function store(step: string, dataDir?: string): Store {
     const z = fromData(step, dataDir); if (z) return z;
     if (!/\.zip$/i.test(dataDir) && fs.existsSync(path.join(dataDir, step, 'manifest.json'))) return onDisk(path.join(dataDir, step), path.join(dataDir, step));
   }
-  if (!inExe()) return onDisk(path.join(installerDir(), 'payload', step), `installer/payload/${step}`);
+  const folder = DIVISION_KEY === 'd3' ? 'payload' : `payload-${DIVISION_KEY}`;
+  if (!inExe()) return onDisk(path.join(installerDir(), folder, step), `installer/${folder}/${step}`);
   const s = payloadIndex()?.steps[step];
   if (!s) return { step, where: 'this build', available: false, why: `this build carries no ${step} payload`, read: () => { throw new Error('no payload'); }, file: () => null, manifest: () => null };
   if (s.mode === 'side') {

@@ -1,0 +1,6 @@
+# Helmet finish overrides (team, finish, evidence). Division II's research gives a finish per team
+# (research/d2-uniforms.csv helmet_finish: 112 gloss, 12 metallic, 2 matte). It agrees with the Division III rule
+# (metallic for gold shells: hue 30-65, saturation 0.15-0.75; and for silver/grey shells: saturation < 0.14, value
+# 0.35-0.90; bright athletic golds stay gloss) for every team, so nothing is overridden here; map-research.mjs warns
+# when a gloss row meets the rule.
+team,finish,evidence

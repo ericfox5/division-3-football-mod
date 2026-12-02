@@ -9,8 +9,14 @@ import { openArchive } from '../uniforms/src/archive.mjs';
 import { writePng, resize } from '../uniforms/src/img.mjs';
 const C = createRequire(import.meta.url)('../uniforms/src/codec.cjs');
 const here = path.dirname(fileURLToPath(import.meta.url));
-const BUILD = path.join(here, '..', '..', '.build', 'fields');
-export const FE2IG = 'C:\\\\Users\\\\YOU\\Games\\D3 Football\\D3 Football\\PS3_GAME\\USRDIR\\qkl_fe2ig.ast';
+import { loadDivision } from '../division/division.mjs';
+export const DIV = loadDivision();
+export const BUILD = DIV.buildDir('fields');
+// The archive the original fields are read from (read only): the base game's (division.json paths.baseGame), which
+// no install changes; the installed copy's when there is no base game on this PC. --archive overrides it.
+const firstThere = (...l) => l.find((p) => p && fs.existsSync(p)) ?? l.find(Boolean) ?? '';
+export const FE2IG = firstThere(DIV.pathOrNull('baseGame', 'PS3_GAME', 'USRDIR', 'qkl_fe2ig.ast'), DIV.pathOrNull('gameCopy', 'PS3_GAME', 'USRDIR', 'qkl_fe2ig.ast'));
+export const STADIUMS_CSV = DIV.rosterDir('control', 'stadiums', 'stadiums.csv');
 
 export function fieldEntries(arc) {
   // every outer entry whose nested bigfile holds "<FLID>_FIELD"; names are read from the nested TOC

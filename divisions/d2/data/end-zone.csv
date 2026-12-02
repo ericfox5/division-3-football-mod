@@ -1,0 +1,39 @@
+# End zone words where the plain upper-case name does not fit (15 characters) or reads badly.
+# kind school: key = team as in the team list. kind nickname: key = the nickname as in the team list.
+kind,key,text
+school,American International,AIC
+school,Black Hills State,BLACK HILLS
+school,California (PA),CAL U
+school,Central Missouri,UCM
+school,Central Oklahoma,UCO
+school,Central Washington,CWU
+school,Concordia-St. Paul,CSP
+school,East Stroudsburg,ESU
+school,Fayetteville State,FAYETTEVILLE ST
+school,Grand Valley State,GRAND VALLEY
+school,Johnson C. Smith,JCSU
+school,Midwestern State,MIDWESTERN
+school,Minnesota Duluth,UMD
+school,Minnesota State-Moorhead,MSU MOORHEAD
+school,Missouri Southern,MO SOUTHERN
+school,Missouri Western,MO WESTERN
+school,Nebraska-Kearney,UNK
+school,North Greenville,N. GREENVILLE
+school,Northeastern State,NORTHEASTERN ST
+school,Northern Michigan,NMU
+school,Northwest Missouri State,NW MISSOURI ST
+school,Northwestern Oklahoma State,NW OKLAHOMA ST
+school,Oklahoma Baptist,OBU
+school,Ouachita Baptist,OUACHITA
+school,Saginaw Valley State,SAGINAW VALLEY
+school,South Dakota Mines,SD MINES
+school,Southeastern Oklahoma State,SE OKLAHOMA ST
+school,Southern Arkansas,SAU
+school,Southern Connecticut,SCSU
+school,Southwest Baptist,SBU
+school,Southwestern Oklahoma State,SW OKLAHOMA ST
+school,Texas A&M-Kingsville,A&M-KINGSVILLE
+school,UT Permian Basin,UTPB
+school,Western Colorado,W. COLORADO
+school,Winston-Salem State,WSSU
+nickname,Fighting Falcons,FALCONS

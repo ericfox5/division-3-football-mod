@@ -3,7 +3,7 @@
 // Output: .build/uniforms/template (EA-derived: never in git). Review sheet: template/review-*.png.
 //   node build-template.mjs
 import fs from 'node:fs'; import path from 'node:path';
-import { BUILD } from './src/paths.mjs'; import { DONORS, GEOMETRY, NUMBER_STYLES, FINISHES } from './src/donors.mjs';
+import { BUILD, DIV } from './src/paths.mjs'; import { DONORS, GEOMETRY, NUMBER_STYLES, FINISHES } from './src/donors.mjs';
 import { C, loadStock, texture, entry, keyColour, lumOf, twoMeans, pixel } from './src/stock.mjs';
 import { writePng, readPng, blank, maskToImg, edt, dilate, erode, components, boxBlur, contactSheet, resize, crop, thin } from './src/img.mjs';
 const T = path.join(BUILD, 'template'); fs.mkdirSync(T, { recursive: true });
@@ -248,7 +248,7 @@ fs.mkdirSync(path.join(T, 'brands'), { recursive: true });
   const bodyK = keyColour(p, pixel(p, 720, 300).slice(0, 3), { radius: 40 }), ink = [240, 240, 240], v = ink.map((c, j) => c - bodyK[j]), vv = v.reduce((s, c) => s + c * c, 0);
   const ua = crop(p, box); for (let o = 0; o < ua.rgba.length; o += 4) { const t = Math.max(0, Math.min(1, ((ua.rgba[o] - bodyK[0]) * v[0] + (ua.rgba[o + 1] - bodyK[1]) * v[1] + (ua.rgba[o + 2] - bodyK[2]) * v[2]) / vv)); const a = t < 0.25 ? 0 : Math.min(1, (t - 0.25) / 0.6); ua.rgba.set([255, 255, 255, Math.round(a * 255)], o); }
   writePng(path.join(T, 'brands', 'ua.png'), ua);
-  const SRC = path.resolve('C:/Users/YOU/OneDrive/Desktop/football-sim-project/archive/logos/brands');
+  const SRC = DIV.pathOrNull('simProject', 'archive', 'logos', 'brands') ?? ''; // brand marks (not in git)
   const brandSrc = process.env.D3_BRAND_ART || SRC;
   for (const [name, keepTop] of [['nike', 1], ['adidas', 0.652]]) {
     const f = path.join(brandSrc, `${name}.png`); if (!fs.existsSync(f)) { console.log(`brand ${name}: ${f} missing, the generator draws a placeholder`); continue; }

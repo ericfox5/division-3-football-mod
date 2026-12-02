@@ -1,4 +1,4 @@
-// Field texture payload (plan B): for every D3 team, its <FLID>_FIELD bigfile from qkl_fe2ig.ast with <FLID>FIELD_COL
+// Field texture payload (plan B): for every team of the division, its <FLID>_FIELD bigfile from qkl_fe2ig.ast with <FLID>FIELD_COL
 // replaced by the painted field from render.py. Reads the archive only; writes .build\fields\payload.
 //   node build.mjs [--only FLID,FLID] [--archive <qkl_fe2ig.ast>]
 // Per field: the original nested bigfile is parsed, FIELD_COL re-encoded with the original texture as template (same
@@ -9,11 +9,9 @@
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 import { openArchive } from '../uniforms/src/archive.mjs';
 import { readPng, writePng } from '../uniforms/src/img.mjs';
-import { FE2IG, fieldEntries } from './inventory.mjs';
+import { FE2IG, BUILD, STADIUMS_CSV as STADIUMS, DIV, fieldEntries } from './inventory.mjs';
 const C = createRequire(import.meta.url)('../uniforms/src/codec.cjs');
 const here = path.dirname(fileURLToPath(import.meta.url));
-const BUILD = path.join(here, '..', '..', '.build', 'fields');
-const STADIUMS = 'C:\\\\Users\\\\YOU\\OneDrive\\Desktop\\FCS\\Rosters\\d3-2026\\control\\stadiums\\stadiums.csv';
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 
@@ -58,7 +56,7 @@ try {
 } finally { arc.close(); }
 const all = Object.values(mf.entries);
 Object.assign(mf, {
-  tool: 'ncaa-14-d3-mod tools\\fields build.mjs', created: new Date().toISOString(), archive: 'PS3_GAME/USRDIR/qkl_fe2ig.ast', sourceArchive: archive, sourceArchiveBytes: fs.statSync(archive).size,
+  tool: `${DIV.identity.toolName} tools\\fields build.mjs`, created: new Date().toISOString(), archive: 'PS3_GAME/USRDIR/qkl_fe2ig.ast', sourceArchive: archive, sourceArchiveBytes: fs.statSync(archive).size,
   count: all.length, totalNewBytes: all.reduce((s, x) => s + x.new.csize, 0), totalOriginalBytes: all.reduce((s, x) => s + x.original.csize, 0), allFitInPlace: all.every((x) => x.fitsInPlace),
   method: 'per entry, by name hash: accept only if the stored entry sha256 = original.sha256 (or already new.sha256); write in place when new.csize <= original.csize (TOC csize/usize updated), else append at the end of the archive (16-aligned) and repoint the TOC record; back up the old TOC record first',
 });

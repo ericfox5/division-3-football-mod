@@ -2,16 +2,17 @@
 //   node verify.mjs [--archive <qkl_fe2ig.ast>]
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 import { openArchive } from '../uniforms/src/archive.mjs';
-import { FE2IG } from './inventory.mjs';
+import { FE2IG, BUILD, STADIUMS_CSV } from './inventory.mjs';
 const C = createRequire(import.meta.url)('../uniforms/src/codec.cjs');
-const here = path.dirname(fileURLToPath(import.meta.url)); const dir = path.join(here, '..', '..', '.build', 'fields', 'payload');
+const dir = path.join(BUILD, 'payload');
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const i = process.argv.indexOf('--archive'); const archive = i > 0 ? process.argv[i + 1] : FE2IG;
 const mf = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')); const E = Object.values(mf.entries);
-const plan = fs.readFileSync('C:\\\\Users\\\\YOU\\OneDrive\\Desktop\\FCS\\Rosters\\d3-2026\\control\\stadiums\\stadiums.csv', 'utf8').trim().split(/\r?\n/);
+const plan = fs.readFileSync(STADIUMS_CSV, 'utf8').trim().split(/\r?\n/);
 const head = plan.shift().split(','); const fi = head.indexOf('FLID'); const flids = plan.map((l) => l.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map((c) => c.replace(/,$/, ''))[fi]);
 const ok = [], fails = []; const check = (c, m) => (c ? ok : fails).push(m);
-check(E.length === 126 && new Set(E.map((e) => e.flid)).size === 126 && flids.every((f) => mf.entries[f]), `126 field entries, one per team, matching control\\stadiums\\stadiums.csv FLIDs`);
+const N = flids.length; // one painted field per team of the stadium plan
+check(E.length === N && new Set(E.map((e) => e.flid)).size === N && flids.every((f) => mf.entries[f]), `${N} field entries, one per team, matching control\\stadiums\\stadiums.csv FLIDs`);
 const arc = openArchive(archive); const bad = [], state = { original: 0, new: 0, other: 0 };
 for (const e of E) {
   const b = fs.readFileSync(path.join(dir, e.new.file)); if (sha(b) !== e.new.sha256 || b.length !== e.new.csize) bad.push(`${e.flid} file sha`);

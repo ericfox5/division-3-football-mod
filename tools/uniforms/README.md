@@ -60,7 +60,7 @@ style, a trim colour and a collar colour.
 
 **Review.** Every fallback, interpretation and override is a line in `review.csv`, whose `kind` column says which.
 
-Per-team corrections go in `d3/overrides.csv` (team, column, value, reason), never in code.
+Per-team corrections go in `divisions/<key>/data/uniform-overrides.csv` (team, column, value, reason), never in code.
 
 The generator draws a contrasting outline round a helmet logo when 30% or more of its ink is near the shell colour. It
 writes `contact-<folder>.png` per conference folder.
@@ -84,7 +84,16 @@ The glove donor's provenance is weaker than the others:
 
 ### Conference patches
 
-Each team wears its real conference's logo (`control/slots.csv`, through `d3/conferences.csv`) on the left chest. At-large
+Research columns used when present (Division II has them): `helmet_mark_file` (the helmet mark itself, a file in the
+roster folder; blank = no decal) replaces the description-based logo choice, and `helmet_finish` sets the finish
+(`data/helmet-finish.csv` still overrides it). A chest text written for both jerseys ("CHARGERS (home); HILLSDALE
+(away)") uses the home text. Part names carry `identity.uniformYear` (D3 2030, D2 2031). Before a division's game copy
+exists, stock art and checks read the base game's archive (`paths.baseGame`).
+
+Patch modes: `ink` (default), `silhouette`, and `light` (the light parts are the patch: badge marks with bright letters
+on a dark disc, e.g. Gulf South). One-line wordmarks (wider than 2.5:1) may use 30% more width.
+
+Each team wears its real conference's logo (`control/slots.csv`, through the conference list of `divisions/<key>/division.json`) on the left chest. At-large
 teams have none.
 
 - **Placement:** the patch mirrors the brand mark across the front's centre line, as in the FCS generator. It fits
@@ -103,7 +112,7 @@ teams have none.
   to the archive's parts. Output: `audit-slots.csv`.
 - **`add-gloves.mjs`** adds glove parts to a set this generator did not make. It writes the glove bigfiles and a
   patched XML copy and leaves the original set untouched.
-- **`d3/custom-sets.csv`** holds hand-designed rows that replace the research mapping. Saint Francis's set is one:
+- **`divisions/<key>/data/uniform-custom-sets.csv`** holds hand-designed rows that replace the research mapping. Saint Francis's set is one:
   - a side decal (`helmet_decal`);
   - an alternate helmet and jersey worn as `Alt #1`;
   - chest bands;

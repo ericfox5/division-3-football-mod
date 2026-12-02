@@ -1,0 +1,166 @@
+{
+  "key": "d2",
+  "about": "Everything that makes this build Division II. See divisions/README.md for what each part means and how to add a division.",
+
+  "identity": {
+    "titleId": "DTWO00026",
+    "title": "D2 Football",
+    "wordLong": "DIVISION II",
+    "wordShort": "D2",
+    "wordSentence": "Division II",
+    "teamClassText": "D2 Football",
+    "saves": { "control": "D2CTRL", "roster": "D2FB2026", "rosterListName": "D2FB026" },
+    "dlcPrefix": "D2_DLC_",
+    "backupTag": "bak-d2",
+    "installerExe": "D2-Football-Installer.exe",
+    "installerBundle": "d2-installer.cjs",
+    "dataFolder": "D2-Football-data",
+    "dataZip": "D2-Football-data.zip",
+    "repo": "division-2-football-mod",
+    "toolName": "ncaa-14-d2-mod",
+    "leagueTool": "d2-league",
+    "introFile": "d2_intro",
+    "uniformYear": "2031",
+    "ps3": {
+      "about": "The real-PS3 (HEN/CFW) installer; see divisions/d3/division.json. DTWODATA1 is new (D2 has not run on a PS3 yet).",
+      "dataName": "DTWODATA1",
+      "installerExe": "D2-Football-PS3-Installer.exe",
+      "installerBundle": "d2-ps3-installer.cjs"
+    }
+  },
+
+  "paths": {
+    "about": "Tokens: ${REPO} this repo, ${DESKTOP} the folder the repo sits in, ${HOME}, ${LOCALAPPDATA}, any environment variable, and the values in divisions/local.json. Relative paths are relative to the repo. Every build folder is Division II's own (.build/d2/...), so nothing a D2 build writes lands in a Division III folder. gameCopy is the future D2 test copy (it does not exist yet; the league tools then read the base game's archives).",
+    "roster": "${DESKTOP}/FCS/Rosters/d2-2026",
+    "simProject": "${DESKTOP}/football-sim-project",
+    "build": {
+      "uniforms": ".build/d2/uniforms",
+      "uniformsRun": ".build/d2/uniforms/run",
+      "archiveXml": ".build/d2/uniforms/archive-xml",
+      "ported": ".build/d2/ported",
+      "fields": ".build/d2/fields",
+      "conference": ".build/d2/conference",
+      "frontend": ".build/d2/frontend"
+    },
+    "gameCopy": "${HOME}/Games/D2 Football/D2 Football",
+    "rpcs3": "${RPCS3_ROOT}",
+    "baseGame": "${RPCS3_ROOT}/dev_hdd0/disc/BLUS31159-[NCAA Football 14]",
+    "modDrop": "${DESKTOP}/FCS/FCS/BLUS31159-[NCAA Football 14]",
+    "baseSave": "${LOCALAPPDATA}/ncaa-bridge/backups/2026-11-29-d3-proof-saves/BLUS31159-ROSTER-STABLEV1",
+    "researchSaves": {
+      "fcs2026": "${LOCALAPPDATA}/ncaa-bridge/backups/2026-11-29-d3-proof-saves/BLUS31159-ROSTER-FCS2026",
+      "fbs": "${DESKTOP}/BLUS31159-ROSTER-PHOENIX26/BLUS31159-ROSTER-PHOENIX26",
+      "fcsDynasty": "${LOCALAPPDATA}/ncaa-bridge/backups/2026-11-29-d3-proof-saves/BLUS31159-DYNASTY-2"
+    }
+  },
+
+  "files": {
+    "about": "File names inside the roster folder.",
+    "teams": "research/d2-teams-locked.csv",
+    "uniformResearch": "research/d2-uniforms.csv",
+    "logos": "research/d2-logos.csv",
+    "hosts": "config/d2_hosts.csv",
+    "generatedUniforms": "d2-uniforms.csv",
+    "conferenceLogos": "logos/conf"
+  },
+
+  "conferences": [
+    { "key": "MIAA", "name": "Mid-America Intercollegiate Athletics Association", "aliases": [ "Mid-America Intercollegiate Athletics Association (independent, seated with this conference)" ], "aliasNote": "Northeastern State, Division II's one independent, plays in the MIAA slot as an ordinary member (its other sports are MIAA)", "cnam": "MIAA", "short": "MIAA", "logo": "miaa" },
+    { "key": "RMAC", "name": "Rocky Mountain Athletic Conference", "cnam": "RMAC", "short": "RMAC", "logo": "rmac" },
+    { "key": "GLIAC", "name": "Great Lakes Intercollegiate Athletic Conference", "cnam": "GLIAC", "short": "GLIAC", "logo": "gliac" },
+    { "key": "LSC", "name": "Lone Star Conference", "cnam": "Lone Star", "short": "LSC", "logo": "lsc" },
+    { "key": "NSIC", "name": "Northern Sun Intercollegiate Conference", "cnam": "NSIC", "short": "NSIC", "logo": "nsic" },
+    { "key": "PSAC", "name": "Pennsylvania State Athletic Conference", "cnam": "PSAC", "short": "PSAC", "logo": "psac" },
+    { "key": "GSC", "name": "Gulf South Conference", "cnam": "Gulf South", "short": "GSC", "logo": "gsc", "patchMode": "light" },
+    { "key": "GMAC", "name": "Great Midwest Athletic Conference", "cnam": "G-MAC", "short": "GMAC", "logo": "gmac" },
+    { "key": "SAC", "name": "South Atlantic Conference", "cnam": "SAC", "short": "SAC", "logo": "sac" },
+    { "key": "GAC", "name": "Great American Conference", "cnam": "GAC", "short": "GAC", "logo": "gac" },
+    { "key": "GLVC", "name": "Great Lakes Valley Conference", "cnam": "GLVC", "short": "GLVC", "logo": "glvc" },
+    { "key": "CIAA", "name": "Central Intercollegiate Athletic Association", "cnam": "CIAA", "short": "CIAA", "logo": "ciaa" },
+    { "key": "MEC", "name": "Mountain East Conference", "cnam": "Mountain East", "short": "MEC", "logo": "mec" },
+    { "key": "NE10", "name": "Northeast-10 Conference", "cnam": "NE-10", "short": "NE10", "logo": "ne10" },
+    { "key": "SIAC", "name": "Southern Intercollegiate Athletic Conference", "cnam": "SIAC", "short": "SIAC", "logo": "siac" },
+    { "key": "CC", "name": "Conference Carolinas", "cnam": "Conf Carolinas", "short": "CC", "logo": "cc" }
+  ],
+  "conferenceOrderNote": "strength order = average Massey D2 rating of the kept members (2026-11-30 capture): MIAA 5.19 ... Conference Carolinas 3.59. With 16 conferences the front end has 17 loading cards for 16 slots, so the last card (Conference Carolinas) is dropped by the layout rule.",
+  "conferencePatchMode": "ink",
+
+  "layouts": {
+    "default": "slots12",
+    "slots12": {
+      "note": "the 12 schedulable slots (layout A, approved 2026-11-30): PSAC and NSIC keep their own two divisions; SAC+Gulf South, CIAA+Conference Carolinas, Mountain East+Northeast-10 and G-MAC+GLVC share a slot as divisions; Northeastern State sits in the MIAA slot; the SIAC is on CGID 5, the template's Independents slot",
+      "cgidNote": " (CGID 5 is the template's Independents slot, CGID 14 its WAC slot)",
+      "risks": [
+        "CGID 5 (SIAC): the game's Independents slot; no conference has ever been scheduled there (no DIVI rows, blank CSST style in the template, no title-game BOWL row). If its teams get no conference games, swap the SIAC with a one-conference slot or accept independents scheduling.",
+        "CGID 10 (SAC 9 + Gulf South 3): a three-team division under UnevenDivsStyle, untested. Fallback: put the Gulf South's three teams in the SAC as one 12-team slot without divisions.",
+        "Unequal divisions (UnevenDivsStyle): PSAC East 6 / West 8 (CGID 0, as D3's ASC-SAA), G-MAC 9 / GLVC 6 (CGID 7), SAC 9 / Gulf South 3 (CGID 10).",
+        "Northeastern State in the MIAA slot: 11 teams round robin = 10 conference games, an ordinary member for the game."
+      ],
+      "slots": [
+        { "cgid": 0, "members": [ { "key": "PSAC", "division": "East", "dgid": 6 }, { "key": "PSAC", "division": "West", "dgid": 7 } ], "style": "UnevenDivsStyle" },
+        { "cgid": 1, "members": [ { "key": "MIAA" } ], "style": "NoDivsAllConfOppsPlayedStyle" },
+        { "cgid": 2, "members": [ { "key": "GAC" } ], "style": "NoDivsAllConfOppsPlayedStyle" },
+        { "cgid": 3, "members": [ { "key": "GLIAC" } ], "style": "NoDivsAllConfOppsPlayedStyle" },
+        { "cgid": 4, "cnam": "MEC-NE10", "members": [ { "key": "MEC", "dgid": 8 }, { "key": "NE10", "dgid": 9 } ], "style": "EvenDivsNoProtectedRivalsStyle", "largerLogo": [ "MEC" ] },
+        { "cgid": 5, "members": [ { "key": "SIAC" } ], "style": "NoDivsAllConfOppsPlayedStyle" },
+        { "cgid": 7, "cnam": "G-MAC-GLVC", "members": [ { "key": "GMAC", "dgid": 2 }, { "key": "GLVC", "dgid": 3 } ], "style": "UnevenDivsStyle", "largerLogo": [ "GMAC" ] },
+        { "cgid": 9, "cnam": "CIAA-Carolinas", "members": [ { "key": "CIAA", "dgid": 20 }, { "key": "CC", "dgid": 21 } ], "style": "EvenDivsNoProtectedRivalsStyle", "largerLogo": [ "CIAA" ] },
+        { "cgid": 10, "cnam": "SAC-Gulf South", "members": [ { "key": "SAC", "dgid": 0 }, { "key": "GSC", "dgid": 1 } ], "style": "UnevenDivsStyle", "largerLogo": [ "SAC" ] },
+        { "cgid": 11, "members": [ { "key": "NSIC", "division": "North", "dgid": 4 }, { "key": "NSIC", "division": "South", "dgid": 5 } ], "style": "EvenDivsNoProtectedRivalsStyle" },
+        { "cgid": 13, "members": [ { "key": "LSC" } ], "style": "NoDivsAllConfOppsPlayedStyle" },
+        { "cgid": 14, "members": [ { "key": "RMAC" } ], "style": "NoDivsAllConfOppsPlayedStyle" }
+      ]
+    }
+  },
+
+  "unusedSlots": {
+    "about": "What happens to real team slots (the game has 126) that the team list does not fill. Division II fills all 126 (34 of 160 programs left out), so nothing here is used. If it ever is, cgid must name a slot the layout does not use: CGID 5 holds the SIAC.",
+    "treatment": "filler",
+    "cgid": 5,
+    "name": "Open Slot",
+    "abbr": "OS",
+    "nickname": "Open",
+    "primary": "#555555",
+    "secondary": "#FFFFFF"
+  },
+
+  "sources": {
+    "statsHub": "/stats/football/d2",
+    "masseyId": 11606,
+    "pollColumns": [ "afca_rank", "region_rank" ],
+    "pollRankBy": [ "afca_rank" ],
+    "pollNames": "AFCA/NCAA Super Region"
+  },
+
+  "ratings": {
+    "about": "Rating scale of the roster build (roster tools, tools/fcs/ratings.py). Division II sits between Division III and FCS: every value is about halfway between D3 [58.0, 14.0, 80, 0.6, 71, 63/67, 80/77/74, 15/70] and FCS [70.5, 14.5, 88, 0.75, 78, 70/74, 88/85/81, 25/85]; the span stays D3's 14.0. First proposal (2026-11-30), to be tuned by the roster build so the best D2 teams sit just under the weakest FCS teams.",
+    "base": 64.0,
+    "span": 14.0,
+    "softCeil": 84.0,
+    "softKeep": 0.68,
+    "backupCap": 75,
+    "freshCap": [ 67, 71 ],
+    "leaderFloor": [ 84, 81, 78 ],
+    "tierCut": [ 20, 78 ],
+    "tier": { "high": [ [ 92, 2 ], [ 85, 7 ] ], "avg": [ [ 87, 1 ], [ 79, 9 ] ], "low": [ [ 85, 1 ], [ 77, 5 ] ] }
+  },
+
+  "payload": {
+    "about": "What installer/gather.mjs adds to or changes in the payload beyond the tools' outputs. No ported teams in Division II.",
+    "logos": { "scorebug": true },
+    "conference": { "shared": "combined" },
+    "frontend": { "hold": [] },
+    "side": [ "uniforms", "fields" ]
+  },
+
+  "fieldSamples": [ "Ferris State", "Harding", "Slippery Rock", "Northwest Missouri State", "CSU Pueblo", "Central Washington", "Valdosta State", "Virginia Union", "Benedict", "Assumption", "Carson-Newman", "Minnesota State" ],
+
+  "frontend": {
+    "about": "Art choices of the front end. Team names are the team list's. No featuredFirst: the 16 featured banners are the 16 best teams by Massey rating (Ferris State, Harding, Slippery Rock, Northwest Missouri State, CSU Pueblo, Michigan Tech, Kutztown, Grand Valley State, Central Washington, Emporia State, Findlay, Minnesota State, Western Colorado, Washburn, Central Missouri, Augustana (SD)). Title stickers: the Massey #1 and #2. Menu tiles: eight strong teams from eight conferences and four regions.",
+    "titleStickers": [ { "team": "Ferris State", "size": 215, "angle": -7 }, { "team": "Harding", "size": 185, "angle": 8 } ],
+    "menuTiles": { "100": "Ferris State", "101": "Harding", "103": "Slippery Rock", "104": "Northwest Missouri State", "105": "CSU Pueblo", "106": "Central Washington", "107": "Valdosta State", "108": "Virginia Union" },
+    "introTilesPerRow": 8,
+    "introQuality": 28,
+    "newsGridColumns": 6
+  }
+}

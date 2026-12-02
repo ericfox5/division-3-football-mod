@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
+import { ID } from './division.ts';
 
 export const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 export const hex16 = (h: bigint) => h.toString(16).padStart(16, '0');
@@ -98,7 +99,7 @@ export interface BackupItem {
 function addToManifest(backupDir: string, item: BackupItem) {
   fs.mkdirSync(backupDir, { recursive: true });
   const mf = path.join(backupDir, 'manifest.json');
-  const m = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, 'utf8')) as { created: string; tool: string; items: BackupItem[] } : { created: new Date().toISOString(), tool: 'D3-Football-Installer', items: [] as BackupItem[] };
+  const m = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, 'utf8')) as { created: string; tool: string; items: BackupItem[] } : { created: new Date().toISOString(), tool: ID.installerExe.replace(/\.exe$/i, ''), items: [] as BackupItem[] };
   m.items.push(item); fs.writeFileSync(mf, JSON.stringify(m, null, 1));
 }
 function saveOriginal(backupDir: string, name: string, bytes: Buffer): string {

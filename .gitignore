@@ -26,6 +26,12 @@ imported_patch.yml
 patch_config.yml
 games.yml
 *.bak-*
+# PS3 keys (signing, save, EDAT): read by installer/build-ps3.mjs and embedded in the PS3 exe only, never committed
+installer/private/
+self-keys.json
+save-keys.json
+edat-keys.json
+PS3_DISC.SFB
 
 # school marks and downloaded art are fetched at build or install time, not committed
 archive/
@@ -36,5 +42,9 @@ archive/
 # install payloads: gathered from the other tools' outputs (game-derived data, school marks); only the folders are kept
 installer/payload/*/*
 !installer/payload/*/.gitkeep
+# other divisions' payloads and generated files (installer/payload-<key>, installer/generated-<key>)
+installer/payload-*/
+installer/generated-*/
 
 __pycache__/
+divisions/local.json

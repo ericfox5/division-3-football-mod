@@ -1,6 +1,6 @@
-// Builds installer/dist/D3-Football-Installer.exe (Node single executable application), modelled on the FCS mod's
-// installer/build-phoenix.mjs.
-//   node installer/build.mjs [--patches <rpcs3-patches.yml>] [--version 1.0.x] [--no-exe]
+// Builds the division's installer exe (Division III: installer/dist/D3-Football-Installer.exe; a Node single
+// executable application), modelled on the FCS mod's installer/build-phoenix.mjs.
+//   node installer/build.mjs [--division d3] [--patches <rpcs3-patches.yml>] [--version 1.0.x] [--no-exe]
 // Patch entries: read at build time from the private patch file (default: the football-sim-project checkout next to
 // this repo, spike/blaze/private/rpcs3-patches.yml) into installer/generated/patches.json, which is gitignored. Only
 // the names in src/constants.ts SHARED_PATCHES are taken; names matching NEVER_SHIP stop the build.
@@ -11,7 +11,10 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { build } from 'esbuild';
-import { SHARED_PATCHES, SOURCE, OWN_SAVES, mayShip, ownSavesBlock } from './src/constants.ts';
+import { loadDivision } from '../tools/division/division.mjs';
+// the division is fixed before the installer sources load (they read DIVISION when they are not bundled)
+const DIV = loadDivision(); process.env.DIVISION = DIV.key; const ID = DIV.identity;
+const { SHARED_PATCHES, SOURCE, OWN_SAVES, mayShip, ownSavesBlock } = await import('./src/constants.ts');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -23,7 +26,7 @@ if (!/^1\.0\.\d+$/.test(version)) throw new Error(`version ${version}: releases 
 const sha256 = (b) => createHash('sha256').update(b).digest('hex');
 
 // ---- patches
-const src = path.resolve(opt('patches') ?? process.env.D3_PATCH_SOURCE ?? path.join(root, '..', 'football-sim-project', 'spike', 'blaze', 'private', 'rpcs3-patches.yml'));
+const src = path.resolve(opt('patches') ?? process.env.D3_PATCH_SOURCE ?? DIV.pathOf('simProject', 'spike', 'blaze', 'private', 'rpcs3-patches.yml'));
 if (!fs.existsSync(src)) throw new Error(`patch source not found: ${src} (pass --patches <file>)`);
 const yml = fs.readFileSync(src, 'utf8');
 const all = []; let hash = null, cur = null;
@@ -51,16 +54,20 @@ for (const p of [...patches, { name: OWN_SAVES.name, block: ownSavesBlock() }]) 
     seen.set(va, p.name);
   }
 }
-const gen = path.join(here, 'generated'); fs.mkdirSync(gen, { recursive: true });
+// per-division folders: Division III keeps installer/payload, installer/generated and installer/dist; another division
+// uses installer/payload-<key>, installer/generated-<key> and installer/dist/<key>, so builds of two divisions never mix
+const D3 = DIV.key === 'd3';
+const gen = path.join(here, D3 ? 'generated' : `generated-${DIV.key}`); fs.mkdirSync(gen, { recursive: true });
 fs.writeFileSync(path.join(gen, 'patches.json'), JSON.stringify({ version, ppuHash: SOURCE.ppuHash, builtAt: new Date().toISOString().slice(0, 16).replace('T', ' '), patches }));
 console.log(`patches: ${patches.length} entries from ${path.basename(src)} (+ "${OWN_SAVES.name}" ${OWN_SAVES.patchVersion}, made by the installer)`);
 
 // ---- payload: installer/payload/<step>/ (filled by gather.mjs). Small steps go inside the exe as SEA assets; steps
-// listed as "side" in payload-sources.json (and any step over SIDE_OVER bytes) go to dist/D3-Football-data/<step>/,
+// listed as "side" in division.json "payload" (and any step over SIDE_OVER bytes) go to dist/<data folder>/<step>/,
 // which is shipped next to the exe.
 const SIDE_OVER = 48 << 20;
-const sources = JSON.parse(fs.readFileSync(path.join(here, 'payload-sources.json'), 'utf8'));
-const payloadDir = path.join(here, 'payload'), dataDir = path.join(here, 'dist', 'D3-Football-data');
+const sources = { side: DIV.payload?.side ?? ['uniforms', 'fields'] };
+const distRoot = D3 ? path.join(here, 'dist') : path.join(here, 'dist', DIV.key);
+const payloadDir = path.join(here, D3 ? 'payload' : `payload-${DIV.key}`), dataDir = path.join(distRoot, ID.dataFolder);
 const index = { steps: {} }, embedded = [];
 fs.rmSync(dataDir, { recursive: true, force: true });
 for (const step of fs.existsSync(payloadDir) ? fs.readdirSync(payloadDir) : []) {
@@ -77,11 +84,11 @@ for (const step of fs.existsSync(payloadDir) ? fs.readdirSync(payloadDir) : []) 
 fs.writeFileSync(path.join(gen, 'payload-index.json'), JSON.stringify(index));
 
 // ---- bundle
-const dist = path.join(here, 'dist'); fs.mkdirSync(dist, { recursive: true });
-const bundle = path.join(dist, 'd3-installer.cjs');
+const dist = distRoot; fs.mkdirSync(dist, { recursive: true });
+const bundle = path.join(dist, ID.installerBundle);
 await build({
   entryPoints: [path.join(here, 'src', 'main.ts')], bundle: true, platform: 'node', format: 'cjs', target: 'node24', outfile: bundle,
-  logLevel: 'warning', legalComments: 'none', define: { BUILD_VERSION: JSON.stringify(version), 'import.meta.dirname': '__dirname' },
+  logLevel: 'warning', legalComments: 'none', define: { BUILD_VERSION: JSON.stringify(version), BUILD_DIVISION: JSON.stringify(JSON.stringify({ key: DIV.key, identity: ID })), 'import.meta.dirname': '__dirname' },
 });
 console.log(`bundle: ${bundle} (${(fs.statSync(bundle).size / 1024).toFixed(0)} KB)`);
 if (args.includes('--no-exe')) process.exit(0);
@@ -92,23 +99,23 @@ for (const [key, file] of embedded) assets[key] = file;
 const seaCfg = path.join(dist, 'sea-config.json'), blob = path.join(dist, 'sea-prep.blob');
 fs.writeFileSync(seaCfg, JSON.stringify({ main: bundle, output: blob, disableExperimentalSEAWarning: true, useCodeCache: false, assets }, null, 1));
 run(process.execPath, ['--experimental-sea-config', seaCfg]);
-const exe = path.join(dist, 'D3-Football-Installer.exe');
+const exe = path.join(dist, ID.installerExe);
 fs.copyFileSync(process.execPath, exe);
 run(process.execPath, [path.join(root, 'node_modules', 'postject', 'dist', 'cli.js'), exe, 'NODE_SEA_BLOB', blob, '--sentinel-fuse', 'NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2']);
 const sum = sha256(fs.readFileSync(exe));
 fs.writeFileSync(`${exe}.sha256`, `${sum} *${path.basename(exe)}\n`);
 console.log(`exe: ${exe} (${(fs.statSync(exe).size / 1048576).toFixed(0)} MB) version ${version}; sha256 ${sum}`);
 
-// ---- release assets: dist/release/ = the exe, D3-Football-data.zip (the side payloads, under D3-Football-data/), SHA256SUMS
+// ---- release assets: dist/release/ = the exe, the data zip (the side payloads, under <data folder>/), SHA256SUMS
 // GitHub allows 2 GiB per release asset; the build stops if either file is larger.
 const rel = path.join(dist, 'release'); fs.rmSync(rel, { recursive: true, force: true }); fs.mkdirSync(rel, { recursive: true });
 fs.copyFileSync(exe, path.join(rel, path.basename(exe)));
-const zipFile = path.join(rel, 'D3-Football-data.zip');
+const zipFile = path.join(rel, ID.dataZip);
 {
   const { writeZip } = await import('./src/zip.ts');
   const list = []; const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((x, y) => x.name.localeCompare(y.name))) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else list.push(p); } };
   if (fs.existsSync(dataDir)) walk(dataDir);
-  await writeZip(zipFile, list.map((f) => ({ name: ['D3-Football-data', ...path.relative(dataDir, f).split(path.sep)].join('/'), file: f })));
+  await writeZip(zipFile, list.map((f) => ({ name: [ID.dataFolder, ...path.relative(dataDir, f).split(path.sep)].join('/'), file: f })));
 }
 const assetsOut = [path.join(rel, path.basename(exe)), zipFile];
 const sums = assetsOut.map((f) => { const h = createHash('sha256'), fd = fs.openSync(f, 'r'), b = Buffer.alloc(1 << 22); for (let n; (n = fs.readSync(fd, b, 0, b.length, null)) > 0;) h.update(b.subarray(0, n)); fs.closeSync(fd); return `${h.digest('hex')}  ${path.basename(f)}`; });

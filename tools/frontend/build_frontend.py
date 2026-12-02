@@ -1,4 +1,4 @@
-﻿# Builds the Division III front-end art (title / loading / credits screens, loading images, menu tiles, news art)
+﻿# Builds the division's front-end art (Division III by default; --division <key> or DIVISION picks another) (title / loading / credits screens, loading images, menu tiles, news art)
 # and the installer payload. Read-only on game files: it reads the D3 copy's archives (and the FCS mod drop, only to
 # record that entry's sha too) and writes only under --out.
 #
@@ -15,9 +15,19 @@ import numpy as np, cv2
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-D3_USRDIR = r'C:\\Users\\YOU\Games\D3 Football\D3 Football\PS3_GAME\USRDIR'
-FCS_USRDIR = r'C:\\Users\\YOU\OneDrive\Desktop\FCS\FCS\BLUS31159-[NCAA Football 14]\PS3_GAME\USRDIR'
-ROSTERS = r'C:\\Users\\YOU\OneDrive\Desktop\FCS\Rosters\d3-2026'
+# Everything division-specific comes from divisions/<key>/division.json (tools/division): the wording drawn into the
+# art, the conference list, the featured teams and the paths.
+sys.path.insert(0, os.path.join(HERE, '..', 'division'))
+from division import load_division, strip_division_arg, tile_rows
+DIV = load_division(); strip_division_arg()
+ID, FE = DIV.identity, DIV.frontend
+WORD, SHORT_WORD = ID['wordLong'], ID['wordShort']      # "DIVISION III", "D3"
+TITLE_WORDS = f'{WORD} FOOTBALL'
+AT_LARGE = DIV.at_large                                 # None for a division without an at-large group
+def log_rule(msg): print('layout rule:', msg)
+D3_USRDIR = DIV.usrdir('gameCopy')    # the installed copy (read only)
+FCS_USRDIR = DIV.usrdir('modDrop')    # the base archives the originals are taken from (read only)
+ROSTERS = DIV.roster_dir()
 FONT = r'C:\Windows\Fonts\bahnschrift.ttf'
 
 BOOT, IFACE, FE2IG = 'qkl_boot.ast', 'qkl_interface.ast', 'qkl_fe2ig.ast'
@@ -117,21 +127,18 @@ def logo_disc(logo, d, fill=(250, 250, 250, 255), ring=None):
     paste_center(c, fit(logo, round(d * 0.74), round(d * 0.74)), d / 2, d / 2); return c
 
 # ---- data -----------------------------------------------------------------------------------------------------------
-CONF_KEYS = {
-    'Wisconsin Intercollegiate Athletic Conference': 'wiac', 'American Southwest Conference': 'asc', 'Centennial Conference': 'centennial',
-    'New England Small College Athletic Conference': 'nescac', 'Ohio Athletic Conference': 'oac', 'Michigan Intercollegiate Athletic Association': 'miaa',
-    'Empire 8': 'empire8', 'College Conference of Illinois and Wisconsin': 'cciw', 'New Jersey Athletic Conference': 'njac',
-    'North Coast Athletic Conference': 'ncac', 'Southern Athletic Association': 'saa',
-    "New England Women's and Men's Athletic Conference": 'newmac', "Presidents' Athletic Conference": 'pac'}
-CONF_ORDER = ['wiac', 'asc', 'centennial', 'nescac', 'oac', 'miaa', 'empire8', 'cciw', 'njac', 'ncac', 'saa', 'newmac', 'pac']
+# the conference list of the division: full name (as in the team list) -> logo file key, in the config's order
+CONF_KEYS = {c['name']: c['logo'] for c in DIV.conferences}
+CONF_ORDER = [c['logo'] for c in DIV.conferences]
+CONF_ON_WHITE = {c['logo'] for c in DIV.conferences if c.get('logoOnWhite')}   # logos shipped on a white square
 
 def load_teams():
-    logos = {r['team']: r for r in csv.DictReader(open(os.path.join(ROSTERS, 'research', 'd3-logos.csv'), encoding='utf-8'))}
+    logos = {r['team']: r for r in csv.DictReader(open(DIV.roster_file('logos'), encoding='utf-8'))}
     teams = []
-    for r in csv.DictReader(open(os.path.join(ROSTERS, 'research', 'd3-teams-locked.csv'), encoding='utf-8')):
+    for r in csv.DictReader(open(DIV.roster_file('teams'), encoding='utf-8')):
         lr = logos.get(r['team'])
         f = os.path.join(ROSTERS, lr['file'].replace('/', os.sep)) if lr else None
-        teams.append({'team': r['team'], 'nickname': r['nickname'], 'conf': r['selected_as'], 'primary': r['primary_hex'], 'secondary': r['secondary_hex'],
+        teams.append({'team': r['team'], 'nickname': r['nickname'], 'conf': DIV.group_by_name.get(r['selected_as'], {}).get('name', r['selected_as']), 'primary': r['primary_hex'], 'secondary': r['secondary_hex'],
                       'logo': f if f and os.path.exists(f) else None, 'key_white': bool(lr and lr.get('transparent', 'yes') == 'no'),
                       'massey': float(r['massey_rating']) if r.get('massey_rating') else (float(re.search(r'strength=(-?[\d.]+)', r.get('notes', '')).group(1)) if re.search(r'strength=(-?[\d.]+)', r.get('notes', '')) else None)})
     return teams
@@ -142,7 +149,7 @@ def team_logo(t):
     return _logo_cache[t['logo']]
 
 def conf_logo(key):
-    p = os.path.join(ROSTERS, 'logos', 'conf', key + '.png'); return load_png(p, key=(key == 'ncac'))
+    return load_png(DIV.conference_logo(key), key=(key in CONF_ON_WHITE))
 
 # ---- archive slots --------------------------------------------------------------------------------------------------
 class Entry:
@@ -193,7 +200,7 @@ def tile_of(screen, size):
     x, y = TILE_AT[size]; return screen.crop((x, y, x + size[0], y + size[1]))
 
 # ---- 1. title, loading and credits screens --------------------------------------------------------------------------
-def banner(img, cy, text='DIVISION III FOOTBALL', size=60):
+def banner(img, cy, text=TITLE_WORDS, size=60):
     d = ImageDraw.Draw(img); f = font(size, 'Bold Condensed'); sp = round(size * 0.06)
     w = text_w(d, text, f, sp); x0 = 640 - w / 2
     # hand-drawn red underline (two passes, a little uneven, like the marker strokes on the stock screen)
@@ -204,16 +211,18 @@ def banner(img, cy, text='DIVISION III FOOTBALL', size=60):
     draw_text(d, (x0, cy - size * 0.62), text, f, INK, sp, stroke=3, stroke_fill=(245, 245, 243, 255))
 
 def stickers(img, teams_by_name):
-    """Two D3 stickers where the stock screen had school stickers (top right and bottom left)."""
-    wpu = sticker(team_logo(teams_by_name['William Paterson']), 215, angle=-7)
-    sfu = sticker(team_logo(teams_by_name['Saint Francis']), 185, angle=8)
+    """Team stickers where the stock screen had school stickers (top right and bottom left): division.json frontend
+    "titleStickers" (team, size, angle), at most two; without the setting, the first two teams of the team list."""
+    conf = FE.get('titleStickers') or [{'team': n, 'size': s, 'angle': a} for n, (s, a) in zip(list(teams_by_name), ((215, -7), (185, 8)))]
+    if len(conf) > 2: log_rule(f'title screen has two sticker places; {len(conf) - 2} of titleStickers not shown')
+    made = [sticker(team_logo(teams_by_name[c['team']]), c['size'], angle=c['angle']) for c in conf[:2]]
     vis = img.crop((0, 0, 1280, 720))
     # paint the stock school marks out first (only the 1280x720 that shows), so no edge peeks out past a sticker
     arr = np.array(vis.convert('RGB')); m = np.zeros(arr.shape[:2], np.uint8)
     cv2.rectangle(m, (0, 606), (106, 719), 255, -1); cv2.rectangle(m, (1018, 0), (1236, 108), 255, -1)
     arr = cv2.cvtColor(cv2.inpaint(cv2.cvtColor(arr, cv2.COLOR_RGB2BGR), m, 7, cv2.INPAINT_TELEA), cv2.COLOR_BGR2RGB)
     vis = Image.fromarray(arr).convert('RGBA')
-    paste_center(vis, wpu, 1124, 66); paste_center(vis, sfu, 100, 636)
+    for st, (x, y) in zip(made, ((1124, 66), (100, 636))): paste_center(vis, st, x, y)
     img.paste(vis, (0, 0))
 
 def relabel_button(img, label):
@@ -308,7 +317,7 @@ def color_band(im, x0, y0, w, h, colors, slant=120):
     for i, c in enumerate(colors):
         a = x0 + i * sw; d.polygon([(a + slant, y0), (a + sw + slant + 1, y0), (a + sw + 1, y0 + h), (a, y0 + h)], fill=c)
 
-def loading_conference(name, clogo, members, W=2048, H=1024, seed=0, subtitle='DIVISION III FOOTBALL'):
+def loading_conference(name, clogo, members, W=2048, H=1024, seed=0, subtitle=TITLE_WORDS):
     im = dark_bg(W, H, None, seed); d = ImageDraw.Draw(im)
     cols = [hexrgb(t['primary']) for t in members]
     cols = [c if luma(c) > 35 else mix(c, (255, 255, 255, 255), 0.25) for c in cols]
@@ -345,10 +354,11 @@ def loading_conference(name, clogo, members, W=2048, H=1024, seed=0, subtitle='D
 
 def loading_atlarge(members, W=2048, H=1024, seed=0):
     mark = Image.new('RGBA', (600, 600), (0, 0, 0, 0)); md = ImageDraw.Draw(mark)
-    text_center(md, 300, 60, 'D3', font(330, 'Bold Condensed'), NAVY, stroke=10, stroke_fill=WHITE)
+    f, _ = fit_font(md, SHORT_WORD, 'Bold Condensed', 560, 330)
+    text_center(md, 300, 60, SHORT_WORD, f, NAVY, stroke=10, stroke_fill=WHITE)
     md.rounded_rectangle((30, 420, 570, 540), 22, fill=NAVY, outline=WHITE, width=6)
-    text_center(md, 300, 438, 'AT-LARGE', font(84, 'Bold Condensed'), WHITE, spacing=4)
-    return loading_conference('At-Large Teams', crop_alpha(mark), members, W, H, seed)
+    text_center(md, 300, 438, AT_LARGE['cardWord'], font(84, 'Bold Condensed'), WHITE, spacing=4)
+    return loading_conference(AT_LARGE['cardTitle'], crop_alpha(mark), members, W, H, seed)
 
 def loading_mosaic(teams, title, sub, W=2048, H=1024, seed=0, featured=None):
     im = dark_bg(W, H, None, seed)
@@ -395,7 +405,7 @@ def featured_card(t, conf_name, stock_panel, stock_bar, W=1024, H=512):
     top.alpha_composite(big, (W - big.width - 20, (h - big.height) // 2))
     paste_center(top, sticker(team_logo(t), 210), 215, h / 2)
     d = ImageDraw.Draw(top)
-    d.text((540, 78), 'DIVISION III FOOTBALL', font=font(28, 'SemiBold'), fill=(235, 235, 235, 255))
+    d.text((540, 78), TITLE_WORDS, font=font(28, 'SemiBold'), fill=(235, 235, 235, 255))
     f, _ = fit_font(d, conf_name.upper(), 'Bold Condensed', W - 540 - 30, 52)
     d.text((540, 116), conf_name.upper(), font=f, fill=(255, 255, 255, 255), stroke_width=2, stroke_fill=mix(p, (0, 0, 0, 255), 0.6)[:3])
     im.paste(top, (0, 0))
@@ -445,8 +455,8 @@ def news_card(bg, title, sub=None, art=None, art_box=520):
 
 def d3_mark(w=700, h=420):
     m = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(m)
-    f, sp = fit_font(d, 'DIVISION III', 'Bold Condensed', w - 20, 200, 0.03)
-    text_center(d, w / 2, 10, 'DIVISION III', f, WHITE, spacing=sp)
+    f, sp = fit_font(d, WORD, 'Bold Condensed', w - 20, 200, 0.03)
+    text_center(d, w / 2, 10, WORD, f, WHITE, spacing=sp)
     d.rectangle((w * 0.1, f.size * 1.08, w * 0.9, f.size * 1.08 + 12), fill=RED)
     f2, sp2 = fit_font(d, 'FOOTBALL', 'Bold Condensed', w * 0.8, 150, 0.12)
     text_center(d, w / 2, f.size * 1.08 + 34, 'FOOTBALL', f2, WHITE, spacing=sp2)
@@ -537,12 +547,12 @@ def contact_sheets(pairs, out, prefix='contact_sheet', per=12):
 # ---- main -----------------------------------------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--usrdir', default=FCS_USRDIR, help='base archives the originals are taken from (the FCS mod drop, = the D3 copy before any D3 install)')
-    ap.add_argument('--installed', default=D3_USRDIR, help='the installed D3 copy: its current entry shas go to alsoReplaces'); ap.add_argument('--out', default=os.path.join(REPO, '.build', 'frontend'))
+    ap.add_argument('--usrdir', default=FCS_USRDIR, help='base archives the originals are taken from (the mod drop, = the copy before any install of this mod)')
+    ap.add_argument('--installed', default=D3_USRDIR, help='the installed copy: its current entry shas go to alsoReplaces'); ap.add_argument('--out', default=DIV.build_dir('frontend'))
     ap.add_argument('--credits', default=os.path.join(HERE, 'credits.json'))
     a = ap.parse_args(); out = a.out
     os.makedirs(os.path.join(out, 'preview'), exist_ok=True)
-    credits = json.load(open(a.credits, encoding='utf-8'))
+    credits = json.loads(open(a.credits, encoding='utf-8').read().replace('{wordLong}', WORD).replace('{wordShort}', SHORT_WORD).replace('{title}', ID['title']))
     teams = load_teams(); by_name = {t['team']: t for t in teams}
     missing = [t['team'] for t in teams if not t['logo']]
     if missing: print('no logo for:', ', '.join(missing))
@@ -561,9 +571,9 @@ def main():
         before = assemble(entry, inners); pl.pairs.append((f"{t['name']} {label} (4 tiles)", before, img))
     A_legal, B_legal = [0x494cb56163900003, 0x494cb56163900004, 0x494cb56163900005, 0x494cb56163900006], [0x494cb5616390000c, 0x494cb5616390000d, 0x494cb5616390000e, 0x494cb5616390000f]
     A_press, B_press = [0xc40388e4d8d00001, 0xc40388e4d8d00002, 0xc40388e4d8d00003, 0xc40388e4d8d00004], [0xc40388e4d8d0000b, 0xc40388e4d8d0000c, 0xc40388e4d8d0000d, 0xc40388e4d8d0000e]
-    t = pl.target('screens-legal-boot', boot_legal, 'qkl_boot copy of the legal/loading Apt (FCS mod: credits + FCS press-start art) -> D3 credits + D3 loading screen')
+    t = pl.target('screens-legal-boot', boot_legal, f'qkl_boot copy of the legal/loading Apt (FCS mod: credits + FCS press-start art) -> {SHORT_WORD} credits + {SHORT_WORD} loading screen')
     put_screen(t, boot_legal, A_legal, sc['credits'], 'credits screen'); put_screen(t, boot_legal, B_legal, sc['loading'], 'loading screen')
-    t = pl.target('screens-press-boot', boot_press, 'qkl_boot copy of the Press Start Apt (FCS mod art) -> D3 loading + D3 title')
+    t = pl.target('screens-press-boot', boot_press, f'qkl_boot copy of the Press Start Apt (FCS mod art) -> {SHORT_WORD} loading + {SHORT_WORD} title')
     put_screen(t, boot_press, A_press, sc['loading'], 'loading screen'); put_screen(t, boot_press, B_press, sc['title'], 'title screen')
     t = pl.target('screens-legal-interface', ifc_legal, 'qkl_interface copy of the legal/loading Apt (stock: Michigan/Notre Dame/Georgia Tech/LSU loading art); the stock EA legal tiles are kept')
     put_screen(t, ifc_legal, B_legal, sc['loading'], 'loading screen')
@@ -577,42 +587,85 @@ def main():
     li = E(IFACE, LOADINGIMAGES)
     confs = {}
     for tm in teams: confs.setdefault(tm['conf'], []).append(tm)
-    pics = []
-    for i, key in enumerate(CONF_ORDER):
-        full = [n for n, k in CONF_KEYS.items() if k == key][0]
-        members = sorted(confs[full], key=lambda x: x['team'])
-        pics.append((key, loading_conference(full, conf_logo(key), members, seed=i)))
-    pics.append(('at-large', loading_atlarge(sorted(confs['at-large'], key=lambda x: x['team']), seed=20)))
-    pics.append(('league-1', loading_mosaic(teams, 'DIVISION III FOOTBALL', f'{len(by_name)} TEAMS  \u00b7  13 CONFERENCES', seed=21)))
-    pics.append(('league-2', loading_mosaic(teams, 'DIVISION III FOOTBALL', 'WILLIAM PATERSON  \u00b7  SAINT FRANCIS', seed=22, featured=[by_name['Saint Francis'], by_name['William Paterson']])))
+    # cards are listed as (key, make) and drawn once the list fits the slots
+    conf_by_logo = {c['logo']: c for c in DIV.conferences}
+    def conf_card(key, seed):
+        full = conf_by_logo[key]['name']
+        return lambda: loading_conference(full, conf_logo(key), sorted(confs[full], key=lambda x: x['team']), seed=seed)
+    def pair_card(ka, kb, seed):
+        a, b = conf_by_logo[ka], conf_by_logo[kb]
+        title = f"{a['name']} & {b['name']}" if len(a['name']) + len(b['name']) <= 44 else f"{a['cnam']} & {b['name'] if len(b['name']) <= 24 else b['cnam']}"
+        la, lb = conf_logo(ka), conf_logo(kb)
+        h1 = fit(la, 600, 270); h2 = fit(lb, 600, 270)
+        st = Image.new('RGBA', (max(h1.width, h2.width), h1.height + h2.height + 40), (0, 0, 0, 0))
+        st.alpha_composite(h1, ((st.width - h1.width) // 2, 0)); st.alpha_composite(h2, ((st.width - h2.width) // 2, h1.height + 40))
+        members = sorted(confs[a['name']], key=lambda x: x['team']) + sorted(confs[b['name']], key=lambda x: x['team'])
+        return lambda: loading_conference(title, st, members, seed=seed)
+    specs = [(key, conf_card(key, i)) for i, key in enumerate(CONF_ORDER)]
+    if AT_LARGE: specs.append(('at-large', lambda: loading_atlarge(sorted(confs[AT_LARGE['name']], key=lambda x: x['team']), seed=20)))
+    specs.append(('league-1', lambda: loading_mosaic(teams, TITLE_WORDS, f'{len(by_name)} TEAMS  \u00b7  {len(CONF_ORDER)} CONFERENCES', seed=21)))
+    l2 = FE.get('leagueCard2')
+    if l2: specs.append(('league-2', lambda: loading_mosaic(teams, TITLE_WORDS, l2['subtitle'], seed=22, featured=[by_name[n] for n in l2['featured']])))
+    # The game has 16 loading-card slots (200..215). More cards than slots: in this order, each step logged: league-2 is
+    # left out; the at-large card is left out; two conferences that share a schedule slot (layout "members") get one
+    # combined card, weakest pair first; then conference cards from the end of the list (league-1 is always kept).
+    # Fewer cards: the free slots get more league mosaics (other seeds), so none of the base mod's posters is left.
+    card_ids = list(range(0xc8, 0xd8))
+    pairs = []
+    for s in DIV.layout()['slots']:
+        ks = list(dict.fromkeys(m['key'] for m in s['members']))
+        if len(ks) == 2: pairs.append(tuple(DIV.group_by_key[k]['logo'] for k in ks))
+    pairs.sort(key=lambda p: -max(CONF_ORDER.index(p[0]), CONF_ORDER.index(p[1])))   # weakest pair first
+    while len(specs) > len(card_ids):
+        keys = [k for k, _ in specs]
+        if 'league-2' in keys: i = keys.index('league-2'); log_rule(f'{len(specs)} loading cards for {len(card_ids)} slots: the league-2 card is left out'); del specs[i]; continue
+        if 'at-large' in keys: i = keys.index('at-large'); log_rule(f'{len(specs)} loading cards for {len(card_ids)} slots: the at-large card is left out'); del specs[i]; continue
+        pair = next((p for p in pairs if p[0] in keys and p[1] in keys), None)
+        if pair:
+            ia, ib = sorted((keys.index(pair[0]), keys.index(pair[1])))
+            log_rule(f'{len(specs)} loading cards for {len(card_ids)} slots: {pair[0]} and {pair[1]} (one schedule slot) share one card')
+            specs[ia] = (f'{pair[0]}+{pair[1]}', pair_card(pair[0], pair[1], ia)); del specs[ib]; continue
+        i = max(j for j, k in enumerate(keys) if k != 'league-1')
+        log_rule(f'{len(specs)} loading cards for {len(card_ids)} slots: the {keys[i]} card is left out'); del specs[i]
+    pics = [(k, make()) for k, make in specs]
+    extra = 0
+    while len(pics) < len(card_ids):
+        extra += 1; pics.append((f'league-extra-{extra}', loading_mosaic(teams, TITLE_WORDS, f'{len(by_name)} TEAMS  \u00b7  {len(CONF_ORDER)} CONFERENCES', seed=22 + extra)))
+    if extra: log_rule(f'{len(card_ids) - extra} loading cards for {len(card_ids)} slots: {extra} more league mosaic(s) fill the rest')
     loading_slots = []
-    for (key, img), sid in zip(pics, range(0xc8, 0xd8)):
+    for (key, img), sid in zip(pics, card_ids):
         img.save(os.path.join(out, 'preview', f'loading_{sid}_{key}.png')); loading_slots.append((sid, img, f'#{sid} {key}', False))
-    # stock legends banners (ids 10..25: Tebow, Palmer, Sanders, Flutie ...) -> featured D3 teams, best by Massey first,
-    # William Paterson and Saint Francis always in
+    # stock legends banners (ids 10..25: Tebow, Palmer, Sanders, Flutie ...) -> featured teams: division.json frontend
+    # "featuredFirst" always in, then the best by Massey rating
     LI = lambda sid: (0xdfe3565c << 32) | sid
     stock0, stock8 = li.image(LI(0)), li.image(LI(10))
     panel, bar = stock0.copy(), blank_bar(stock8)
     rated = sorted([x for x in teams if x['massey'] is not None], key=lambda x: -x['massey'])
-    feat = [by_name['William Paterson'], by_name['Saint Francis']]
+    feat = [by_name[n] for n in FE.get('featuredFirst', [])]
     for x in rated:
         if len(feat) >= 16: break
         if x not in feat: feat.append(x)
-    conf_label = lambda x: 'At-large' if x['conf'] == 'at-large' else x['conf']
+    conf_label = lambda x: AT_LARGE['label'] if AT_LARGE and x['conf'] == AT_LARGE['name'] else x['conf']
     for sid, tm in zip(range(0x0a, 0x1a), feat):
         img = featured_card(tm, conf_label(tm), panel, bar)
         img.save(os.path.join(out, 'preview', f'loading_{sid}_{tm["team"].replace(" ", "_").replace("(", "").replace(")", "").replace("\'", "")}.png'))
         loading_slots.append((sid, img, f'#{sid} featured {tm["team"]}', True))
     for arc_name, tname in ((IFACE, 'loadingimages'), (FE2IG, 'loadingimages-fe2ig')):
         ent = li if arc_name == IFACE else E(FE2IG, LOADINGIMAGES)
-        t = pl.target(tname, ent, f'LOADINGIMAGES in {arc_name}: slots 200..215 (FCS mod player posters) -> D3 conference / at-large / league cards; '
-                                  f'slots 10..25 (stock FBS legends banners) -> featured D3 teams')
+        t = pl.target(tname, ent, f'LOADINGIMAGES in {arc_name}: slots 200..215 (FCS mod player posters) -> {SHORT_WORD} conference / at-large / league cards; '
+                                  f'slots 10..25 (stock FBS legends banners) -> featured {SHORT_WORD} teams')
         for sid, img, label, new in loading_slots: pl.slot(t, ent, LI(sid), img, label, show=False, new=(new if arc_name == IFACE else not new))
 
     # 3. menu tiles with FBS player photos (menuimages is also in qkl_interface and qkl_fe2ig)
     mi = E(IFACE, MENUIMAGES)
-    tiles = {0x64: 'Mount Union', 0x65: 'North Central (IL)', 0x67: 'Wisconsin-Whitewater', 0x68: 'Mary Hardin-Baylor', 0x69: "Saint John's (MN)",
-             0x6a: 'William Paterson', 0x6b: 'Saint Francis', 0x6c: 'Johns Hopkins'}
+    # mode tiles 100, 101, 103..108: division.json frontend "menuTiles" (slot -> team); a slot without a team gets the
+    # best-rated teams not yet on a tile
+    TILE_SLOTS = [0x64, 0x65, 0x67, 0x68, 0x69, 0x6a, 0x6b, 0x6c]
+    tiles = {int(k): v for k, v in FE.get('menuTiles', {}).items()}
+    spare = [x['team'] for x in rated if x['team'] not in tiles.values()]
+    for sid in TILE_SLOTS:
+        if sid not in tiles: tiles[sid] = spare.pop(0); log_rule(f'menu tile {sid} has no team in menuTiles: {tiles[sid]}')
+    tiles = {sid: tiles[sid] for sid in TILE_SLOTS}
     menu_imgs = []
     for sid, name in tiles.items():
         if name not in by_name: name = [n for n in by_name if n.lower().startswith(name.split(' ')[0].lower())][0]
@@ -625,18 +678,18 @@ def main():
         img.save(os.path.join(out, 'preview', f'menu_{sid:x}.png')); menu_imgs.append((h, img, f'#{sid} {name}'))
     for arc_name, tname in ((IFACE, 'menuimages'), (FE2IG, 'menuimages-fe2ig')):
         ent = mi if arc_name == IFACE else E(FE2IG, MENUIMAGES)
-        t = pl.target(tname, ent, f'MENUIMAGES in {arc_name}: mode tiles 100..106 except 102 (Nike) and 107..109 (FBS player photos) -> D3 team-colour tiles')
+        t = pl.target(tname, ent, f'MENUIMAGES in {arc_name}: mode tiles 100..106 except 102 (Nike) and 107..109 (FBS player photos) -> {SHORT_WORD} team-colour tiles')
         for h, img, label in menu_imgs: pl.slot(t, ent, h, img, label, show=(arc_name == IFACE), new=(arc_name == FE2IG))
 
     # 4. dynasty news art (College Football Revamped's FBS content)
     eb = E(IFACE, ESPNBG); t = pl.target('espnbackgrounds', eb, 'ESPNBACKGROUNDS slots 1, 2, 7, 9, 34, 35 (CFBR: playoff bracket, FBS conference logos, CFBR logo, playoff trophy, 247Sports, FBS coaches)')
     bg = eb.image((0x49e4a40d << 32) | 18)
-    cards = {1: news_card(bg, 'PLAYOFF PICTURE', 'DIVISION III', bracket_art(), 560),
-             2: news_card(bg, 'CONFERENCE ROUNDUP', 'DIVISION III', conference_grid(CONF_ORDER, cols=5), 600),
+    cards = {1: news_card(bg, 'PLAYOFF PICTURE', WORD, bracket_art(), 560),
+             2: news_card(bg, 'CONFERENCE ROUNDUP', WORD, conference_grid(CONF_ORDER, cols=FE.get('newsGridColumns', 5)), 600),
              7: news_card(bg, None, None, d3_mark(760, 520), 700),
-             9: news_card(bg, 'NATIONAL CHAMPIONSHIP', 'DIVISION III', icon_from(mi, 67, 420), 420),
-             34: news_card(bg, 'RECRUITING', 'DIVISION III', icon_from(mi, 74, 420), 420),
-             35: news_card(bg, 'COACHES', 'DIVISION III', icon_from(mi, 52, 420), 420)}
+             9: news_card(bg, 'NATIONAL CHAMPIONSHIP', WORD, icon_from(mi, 67, 420), 420),
+             34: news_card(bg, 'RECRUITING', WORD, icon_from(mi, 74, 420), 420),
+             35: news_card(bg, 'COACHES', WORD, icon_from(mi, 52, 420), 420)}
     for sid, img in cards.items():
         img.save(os.path.join(out, 'preview', f'news_{sid}.png')); pl.slot(t, eb, (0x49e4a40d << 32) | sid, img, f'#{sid}')
 

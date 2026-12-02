@@ -1,14 +1,15 @@
 // Decode the game's plain CAS field textures to PNG for the previews (read only).
 //   node extract-base.mjs [<qkl_fe2ig.ast>] [<outDir>]
 // Writes <outDir>\<FLID>.png (1024x2048, end zones at rows 74-219 and 1699-1843, sidelines at x 201-986) for CASTRF,
-// CASGRS, CASBLU and CASMUL. Default archive: the D3 Football copy; default out: ncaa-14-d3-mod\.build\fields\base.
+// CASGRS, CASBLU and CASMUL. Default archive and out folder: the division config's (inventory.mjs).
 import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 import { openArchive } from '../uniforms/src/archive.mjs';
 import { writePng } from '../uniforms/src/img.mjs';
+import { FE2IG, BUILD } from './inventory.mjs';
 const C = createRequire(import.meta.url)('../uniforms/src/codec.cjs');
 const here = path.dirname(fileURLToPath(import.meta.url));
-const file = process.argv[2] ?? 'C:\\\\Users\\\\YOU\\Games\\D3 Football\\D3 Football\\PS3_GAME\\USRDIR\\qkl_fe2ig.ast';
-const out = process.argv[3] ?? path.join(here, '..', '..', '.build', 'fields', 'base');
+const file = process.argv[2] ?? FE2IG;
+const out = process.argv[3] ?? path.join(BUILD, 'base');
 const arc = openArchive(file);
 try {
   for (const id of ['CASTRF', 'CASGRS', 'CASBLU', 'CASMUL']) {

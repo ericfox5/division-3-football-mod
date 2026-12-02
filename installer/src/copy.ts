@@ -23,7 +23,7 @@ export function discSkip(rel: string, isDir: boolean): string | null {
 /** DLC entries that belong to another mod and are not copied (the D3 copy brings its own). qkl_patch.ast is the FCS
  *  mod's / CFBR's patch archive (CFBR ships it encrypted as qkl_patch.ast.edat): it carries their score bug and other
  *  art for their teams. The D3 test copy runs without it. */
-export const FOREIGN_DLC: RegExp[] = [/^FCS_DLC_/i, /^CFBR/i, /^D3_DLC_/i, /^qkl_patch\.ast(\.edat)?$/i, /backup/i];
+export const FOREIGN_DLC: RegExp[] = [/^FCS_DLC_/i, /^CFBR/i, /^[A-Z0-9]+_DLC_/i, /^qkl_patch\.ast(\.edat)?$/i, /backup/i]; // <X>_DLC_: any division's or mod's uniform folders, this one's earlier install included
 
 /** Installed update (dev_hdd0/game/BLUS31159): the files at the top (PARAM.SFO, icons), TROPDIR, USRDIR/EBOOT.BIN
  *  and the DLC folder without other mods' entries. Not copied: highlight clips and photos, hdcache, mcache. */

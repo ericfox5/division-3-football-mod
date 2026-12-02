@@ -1,0 +1,38 @@
+# State (as in the team list) -> region of the high-school stadium models: NE, MW, NW, SE or SW.
+# Division II: states shared with Division III keep D3's region. New: the northern Plains and the Rockies (Dakotas,
+# Nebraska, Colorado) use the Northwest models, Kansas/Oklahoma/Arkansas/Texas the Southwest ones, and the Deep South
+# the Southeast ones. Teams per region: NE 21, MW 32, NW 23, SE 29, SW 21.
+state,region
+Pennsylvania,NE
+Massachusetts,NE
+Maryland,NE
+New Hampshire,NE
+New York,NE
+Connecticut,NE
+Michigan,MW
+Ohio,MW
+Indiana,MW
+Illinois,MW
+West Virginia,MW
+Missouri,MW
+Minnesota,NW
+Iowa,NW
+Oregon,NW
+Washington,NW
+South Dakota,NW
+North Dakota,NW
+Nebraska,NW
+Colorado,NW
+North Carolina,SE
+South Carolina,SE
+Georgia,SE
+Virginia,SE
+Tennessee,SE
+Kentucky,SE
+Mississippi,SE
+Florida,SE
+Alabama,SE
+Texas,SW
+Oklahoma,SW
+Arkansas,SW
+Kansas,SW

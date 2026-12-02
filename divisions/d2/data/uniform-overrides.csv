@@ -1,0 +1,3 @@
+# Corrections to the mapped Division II uniform CSV (team, column, value, reason). None needed in the first build
+# (2026-11-30): the research's two-jersey chest texts ("CHARGERS (home); HILLSDALE (away)") are handled by map-research.
+team,column,value,reason

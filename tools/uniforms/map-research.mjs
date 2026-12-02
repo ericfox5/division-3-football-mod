@@ -1,25 +1,31 @@
-// Maps the D3 uniform research (Rosters/d3-2026/research/d3-uniforms.csv, d3-logos.csv, control/slots.csv) to the
-// generator's CSV. Every fallback or free-text interpretation is listed in a review CSV.
-//   node map-research.mjs [--root <Rosters/d3-2026>] [--overrides d3/overrides.csv]
-// Writes .build/uniforms/d3/d3-uniforms.csv, review.csv, skipped.csv.
-import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
-import { BUILD, HERE } from './src/paths.mjs'; import { parseCsv } from './src/csv.mjs'; import { hexToRgb, lum, dist } from './src/img.mjs';
+// Maps the division's uniform research (roster folder: the files named in division.json "files" uniformResearch and
+// logos, and control/slots.csv) to the generator's CSV. Every fallback or free-text interpretation is listed in a review CSV.
+//   node map-research.mjs [--division d3] [--root <roster folder>] [--overrides <csv>]
+// Writes <run folder>/<generatedUniforms>, review.csv, skipped.csv (Division III: .build/uniforms/d3/d3-uniforms.csv).
+// Hand tables: divisions/<key>/data/uniform-overrides.csv, uniform-custom-sets.csv, helmet-logos.csv, helmet-finish.csv.
+// Paths in them use ${ROSTER} (the roster folder), ${SIM} (football-sim-project) and ${REPO}.
+import fs from 'node:fs'; import path from 'node:path';
+import { RUN, DIV, DLC_PREFIX } from './src/paths.mjs'; import { parseCsv } from './src/csv.mjs'; import { hexToRgb, lum, dist } from './src/img.mjs';
 const args = process.argv.slice(2), arg = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
-const ROOT = arg('--root') || path.join(os.homedir(), 'OneDrive', 'Desktop', 'FCS', 'Rosters', 'd3-2026');
-const OVR = arg('--overrides') || path.join(HERE, 'd3', 'overrides.csv'), OUT = path.join(BUILD, 'd3');
-const read = (f) => parseCsv(fs.readFileSync(f, 'utf8'));
-const research = read(path.join(ROOT, 'research', 'd3-uniforms.csv')), logos = new Map(read(path.join(ROOT, 'research', 'd3-logos.csv')).map((r) => [r.team, r]));
+const ROOT = arg('--root') || DIV.rosterDir();
+const OVR = arg('--overrides') || DIV.tablePath('uniform-overrides'), OUT = RUN;
+// rows of a hand table with the path tokens of every value filled in
+const read = (f) => parseCsv(fs.readFileSync(f, 'utf8')).map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, DIV.expand(v)])));
+const inRoot = (name) => path.join(ROOT, ...DIV.files[name].split('/'));
+const research = read(inRoot('uniformResearch')), logos = new Map(read(inRoot('logos')).map((r) => [r.team, r]));
 const slots = new Map(read(path.join(ROOT, 'control', 'slots.csv')).map((r) => [r.team, r]));
 const overrides = fs.existsSync(OVR) ? read(OVR) : [];
-// finished teams with their own sets
-const SKIP = { 'William Paterson': 'ported set (.build/wpu), reuses stock OLDDOM_* names' };
-// hand-designed sets (d3/custom-sets.csv): the row is used as it is instead of the research mapping
-const CUSTOM = path.join(HERE, 'd3', 'custom-sets.csv'), custom = new Map((fs.existsSync(CUSTOM) ? read(CUSTOM) : []).map((r) => [r.team, r]));
-const SHORT = { 'Wisconsin Intercollegiate Athletic Conference': 'WIAC', 'American Southwest Conference': 'ASC', 'Centennial Conference': 'CENTENNIAL', 'New England Small College Athletic Conference': 'NESCAC',
-  'Ohio Athletic Conference': 'OAC', 'Michigan Intercollegiate Athletic Association': 'MIAA', 'Empire 8': 'E8', 'College Conference of Illinois and Wisconsin': 'CCIW', 'New Jersey Athletic Conference': 'NJAC',
-  'North Coast Athletic Conference': 'NCAC', 'Southern Athletic Association': 'SAA', "New England Women's and Men's Athletic Conference": 'NEWMAC', "Presidents' Athletic Conference": 'PAC', 'at-large': 'ATLARGE' };
+// finished (ported) teams with their own sets: division.json "ported" entries with "uniforms": "skip"
+const SKIP = Object.fromEntries((DIV.ported ?? []).filter((p) => p.uniforms === 'skip').map((p) => [p.team, p.uniformsNote ?? 'ported set']));
+// hand-designed sets (data/uniform-custom-sets.csv): the row is used as it is instead of the research mapping
+const CUSTOM = DIV.tablePath('uniform-custom-sets'), custom = new Map((fs.existsSync(CUSTOM) ? read(CUSTOM) : []).map((r) => [r.team, r]));
+const CUSTOM_LABEL = `divisions/${DIV.key}/data/uniform-custom-sets.csv`;
+// conference (as in control/slots.csv) -> the short name its DLC folder is called after; anything else goes with the
+// at-large group, or to <prefix>MISC in a division without one
+const SHORT = Object.fromEntries([...DIV.groupByName].map(([n, g]) => [n, g.short])), OTHER_SHORT = DIV.atLarge?.short ?? 'MISC';
 const W = [255, 255, 255], K = [16, 16, 16], hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
 const rgb = (s) => { try { return s && /^#?[0-9a-f]{6}$/i.test(s.trim()) ? hexToRgb(s.trim()) : null; } catch { return null; } };
+const fwd = (p) => p.split(path.sep).join('/');
 const FONT = /[A-Z0-9#\- ]/; // the stock name font's characters
 
 // colour words -> a team colour of that family, else a stock value
@@ -45,12 +51,12 @@ for (const r of research) {
   if (SKIP[r.team]) { skipped.push({ team: r.team, tgid: slot.tgid, csat: slot.csat, reason: SKIP[r.team] }); continue; }
   if (custom.has(r.team)) {
     const c = { ...custom.get(r.team) }; if (c.slot !== slot.csat) throw new Error(`${r.team}: custom set slot ${c.slot} is not ${slot.csat}`);
-    rows.push(c); review.push({ team: r.team, field: '*', value: 'd3/custom-sets.csv', reason: 'custom: hand-designed set used instead of the research mapping' }); continue;
+    rows.push(c); review.push({ team: r.team, field: '*', value: CUSTOM_LABEL, reason: 'custom: hand-designed set used instead of the research mapping' }); continue;
   }
   const t = r.team, P = rgb(r.primary_hex), S = rgb(r.secondary_hex), X = rgb(r.third_hex);
   if (!P) throw new Error(`${t}: no primary colour`);
   const team = [P, S, X], contrast = (bg, ...c) => c.find((x) => x && dist(x, bg) > 120) ?? (lum(bg) > 0.5 ? K : W);
-  const o = { slot: slot.csat, team: t, dlc_folder: `D3_DLC_${SHORT[slot.conference] ?? 'ATLARGE'}`, primary: hex(P), secondary: S ? hex(S) : '', third: X ? hex(X) : '' };
+  const o = { slot: slot.csat, team: t, dlc_folder: `${DLC_PREFIX}${SHORT[slot.conference] ?? OTHER_SHORT}`, primary: hex(P), secondary: S ? hex(S) : '', third: X ? hex(X) : '' };
   if (!S) note(t, 'secondary', '', 'blank: defaults use white/black where a second colour is needed');
 
   // brand: other (New Balance etc.) and unknown paint nothing; low confidence falls back to no mark
@@ -76,7 +82,15 @@ for (const r of research) {
       note(t, 'helmet_logo', o.helmet_logo, `research: ${desc.slice(0, 80)} (rendered in the stock block font${/script|serif|old english|monogram|interlock/i.test(desc) ? '; the real mark is not block letters' : ''})`);
     } else { o.helmet_logo = logoFile ?? ''; note(t, 'helmet_logo', o.helmet_logo, `research says letter/wordmark but no letters found in "${desc.slice(0, 60)}": team logo`); }
   } else if (/^(blank|none|no logo|plain)/.test(dl)) { o.helmet_logo = ''; note(t, 'helmet_logo', '', `research: ${desc.slice(0, 60)}`); }
-  else { o.helmet_logo = logoFile ?? ''; if (!logoFile) note(t, 'helmet_logo', '', 'no logo file in d3-logos.csv'); if (/^unknown/.test(dl)) note(t, 'helmet_logo', path.basename(logoFile ?? ''), `research: ${desc.slice(0, 70)}: team logo used`); }
+  else { o.helmet_logo = logoFile ?? ''; if (!logoFile) note(t, 'helmet_logo', '', `no logo file in ${path.basename(DIV.files.logos)}`); if (/^unknown/.test(dl)) note(t, 'helmet_logo', path.basename(logoFile ?? ''), `research: ${desc.slice(0, 70)}: team logo used`); }
+  // research that names the helmet mark itself (Division II: helmet_mark_file, a file in the roster folder; blank = no
+  // decal on the helmet) replaces the description-based choice above
+  if ('helmet_mark_file' in r) {
+    for (let i = review.length - 1; i >= 0 && review[i].team === t; i--) if (review[i].field === 'helmet_logo') review.splice(i, 1);
+    delete o.helmet_logo_color; delete o.helmet_logo_outline;
+    if (r.helmet_mark_file) { const f = path.join(ROOT, ...r.helmet_mark_file.split('/')); if (!fs.existsSync(f)) throw new Error(`${t}: helmet_mark_file ${r.helmet_mark_file} is missing`); o.helmet_logo = fwd(f); }
+    else { o.helmet_logo = ''; note(t, 'helmet_logo', '', 'research: no helmet decal (helmet_mark_file blank)'); }
+  }
   // stripe: other/unknown read from the notes where they say how, else single/none
   let hs = (r.helmet_stripe || '').toLowerCase();
   if (hs === 'other') {
@@ -102,6 +116,8 @@ for (const r of research) {
   if (o.number_style !== r.number_style) note(t, 'number_style', 'block', `research "${r.number_style}"`);
   // chest
   let chest = (r.chest_text || '').trim();
+  // research that describes both jerseys ("CHARGERS (home); HILLSDALE (away)"): one chest word is drawn, the home one
+  if (/\((home|away)/i.test(chest)) { const home = (/([^;()]+)\(home/i.exec(chest)?.[1] ?? chest.split(/[;(]/)[0]).trim(); note(t, 'chest', home, `research gives home and away chest text ("${chest.slice(0, 70)}"): home text used on both`); chest = home; }
   if (/^(none|unknown)$/i.test(chest)) { if (/unknown/i.test(chest)) note(t, 'chest', '', 'research unknown: no chest text'); chest = ''; }
   const up = chest.toUpperCase(), clean = up.split('').filter((c) => FONT.test(c)).join('');
   if (clean !== up) note(t, 'chest', clean, `"${chest}": characters the stock font lacks dropped`);
@@ -131,6 +147,8 @@ for (const r of research) {
   }
   o.facemask = hex(/facemask/.test(r.notes.toLowerCase()) ? (colourWord(/([a-z]+)\s+facemask/i.exec(r.notes)?.[1] ?? '', [P, S, X]) ?? [128, 130, 134]) : [128, 130, 134]);
   o.look_confidence = r.look_confidence;
+  // a finish given by the research (Division II: helmet_finish); data/helmet-finish.csv still overrides it
+  if (['gloss', 'metallic', 'chrome', 'matte'].includes((r.helmet_finish || '').toLowerCase())) { o.helmet_finish = r.helmet_finish.toLowerCase(); o.helmet_finish_evidence = 'research helmet_finish'; }
   rows.push(o);
 }
 // overrides: team, column, value, reason
@@ -138,9 +156,9 @@ for (const ov of overrides) {
   const row = rows.find((x) => x.team === ov.team); if (!row) { console.warn(`override for ${ov.team}: no such generated team`); continue; }
   note(ov.team, ov.column, ov.value, `override: ${ov.reason} (was ${row[ov.column] ?? ''})`); row[ov.column] = ov.value;
 }
-// helmet marks: real art instead of block-font text marks (d3/helmet-logos.csv), and finish by evidence
-const HL = path.join(HERE, 'd3', 'helmet-logos.csv'), helmetLogos = new Map((fs.existsSync(HL) ? read(HL) : []).map((r) => [r.team, r]));
-const HF = path.join(HERE, 'd3', 'helmet-finish.csv'), finishes = new Map((fs.existsSync(HF) ? read(HF) : []).map((r) => [r.team, r]));
+// helmet marks: real art instead of block-font text marks (data/helmet-logos.csv), and finish by evidence
+const HL = DIV.tablePath('helmet-logos'), helmetLogos = new Map((fs.existsSync(HL) ? read(HL) : []).map((r) => [r.team, r]));
+const HF = DIV.tablePath('helmet-finish'), finishes = new Map((fs.existsSync(HF) ? read(HF) : []).map((r) => [r.team, r]));
 for (const row of rows) {
   const hl = helmetLogos.get(row.team);
   if (hl && String(row.helmet_logo).startsWith('text:')) { note(row.team, 'helmet_logo', path.basename(hl.file), `real mark instead of block text ${row.helmet_logo}: ${hl.source}; ${hl.note}`); row.helmet_logo = hl.file; delete row.helmet_logo_color; delete row.helmet_logo_outline; if (hl.tint) row.helmet_logo_tint = hl.tint; if (hl.tint_dark) row.helmet_logo_tint_dark = hl.tint_dark; if (hl.outline) row.helmet_logo_outline = hl.outline; }
@@ -149,17 +167,20 @@ for (const row of rows) {
   const [hr, hg, hb] = hexToRgb(row.helmet).map((v) => v / 255), mx = Math.max(hr, hg, hb), mn = Math.min(hr, hg, hb), sv = mx ? (mx - mn) / mx : 0;
   let hu = mx === mn ? 0 : mx === hr ? ((hg - hb) / (mx - mn) + 6) % 6 : mx === hg ? (hb - hr) / (mx - mn) + 2 : (hr - hg) / (mx - mn) + 4; hu *= 60;
   const gold = hu >= 30 && hu <= 65 && sv >= 0.15 && sv <= 0.75 && mx >= 0.45, silver = sv < 0.14 && mx >= 0.35 && mx <= 0.9;
-  if ((gold || silver) && !f) console.warn(`  ${row.team}: helmet ${row.helmet} is ${gold ? 'gold' : 'silver'} by the rule but has no helmet-finish.csv row`);
+  if ((gold || silver) && !f && row.helmet_finish === 'gloss') console.warn(`  ${row.team}: helmet ${row.helmet} is ${gold ? 'gold' : 'silver'} by the rule but has no helmet-finish.csv row`);
 }
-// conference patches from each team's real conference (slots.csv), d3/conferences.csv; at-large teams get none
-const CONFS = path.join(HERE, 'd3', 'conferences.csv'), confs = new Map((fs.existsSync(CONFS) ? read(CONFS) : []).map((r) => [r.conference, r]));
+// conference patches from each team's real conference (slots.csv "conference"): the conference list of division.json,
+// its logo in the roster folder (not in git) and how it is reduced to one colour ("conferencePatchMode", or a
+// conference's own "patchMode"): ink = the logo's dark/saturated parts are the patch, white and very light parts are
+// knocked out (keeps the letters of badge marks); silhouette = the whole opaque shape. At-large teams get no patch.
+const confs = new Map([...DIV.groupByName].filter(([, c]) => DIV.conferences.includes(c) && c.logo).map(([n, c]) => [n, { file: `${fwd(ROOT)}/${DIV.files.conferenceLogos}/${c.logo}.png`, mode: c.patchMode ?? DIV.conferencePatchMode }]));
 for (const row of rows) { if (row.conf_patch) continue; const c = confs.get(slots.get(row.team)?.conference); if (c) { row.conf_patch = c.file; row.conf_patch_mode = c.mode; } }
 const cols = [...new Set(rows.flatMap((x) => Object.keys(x)))], q = (v) => (/[",\n]/.test(v ?? '') ? `"${String(v).replace(/"/g, '""')}"` : v ?? '');
 const csv = (list, c) => [c.join(','), ...list.map((x) => c.map((k) => q(x[k])).join(','))].join('\n') + '\n';
 fs.mkdirSync(OUT, { recursive: true });
-fs.writeFileSync(path.join(OUT, 'd3-uniforms.csv'), csv(rows, cols));
+fs.writeFileSync(path.join(OUT, DIV.files.generatedUniforms), csv(rows, cols));
 // kind: fallback (research blank, unusable or low confidence: a default was used), interpretation (free text read into a
-// style), override (d3/overrides.csv)
+// style), override (data/uniform-overrides.csv)
 const kindOf = (x) => (x.reason.startsWith('real mark') ? 'logo' : x.reason.startsWith('custom') ? 'custom' : x.reason.startsWith('override') ? 'override' : /^blank|too close|is light|is dark|confidence|no stripe|unknown|dropped|no logo file|no letters/i.test(x.reason) ? 'fallback' : 'interpretation');
 for (const x of review) x.kind = kindOf(x);
 fs.writeFileSync(path.join(OUT, 'review.csv'), csv(review, ['team', 'kind', 'field', 'value', 'reason']));

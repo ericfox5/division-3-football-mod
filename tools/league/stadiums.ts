@@ -1,4 +1,4 @@
-// Stadiums and fields for the 126 D3 teams (STAD rows of the control save, the qkl_boot default roster and the
+// Stadiums and fields for the division's teams (STAD rows of the control save, the qkl_boot default roster and the
 // dynasty template; see control\stadiums\README.md).
 //
 // * STAD.STAA picks the stadium model (bigfile named after it in qkl_fe2ig.ast): one of the 11 high-school models.
@@ -11,6 +11,8 @@
 //   uses a real team's logo. Those STAD fields are left as the base has them.
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { loadDivision } from '../division/division.mjs';
+const DIV = loadDivision();
 
 // The 11 high-school stadium models (qkl_fe2ig.ast bigfiles #575-585 in the D3 copy; names of the stock HS STAD rows).
 export interface HsArt { staa: string; region: Region; size: 'large' | 'medium' | 'small'; stock: string }
@@ -28,41 +30,26 @@ export const HS_ART: HsArt[] = [
   { staa: 'HSSTAD', region: 'SW', size: 'large', stock: 'Southwest Large High School' },
   { staa: 'HSSWSM', region: 'SW', size: 'small', stock: 'Southwest Small High School' },
 ];
-// State -> HS model region. Upper Midwest (WI, MN, IA) and the one Oregon school use the Northwest models, which
-// also splits the large Midwest group.
-const REGION_OF_STATE: Record<string, Region> = {
-  Maine: 'NE', 'New Hampshire': 'NE', Vermont: 'NE', Massachusetts: 'NE', 'Rhode Island': 'NE', Connecticut: 'NE', 'New York': 'NE',
-  'New Jersey': 'NE', Pennsylvania: 'NE', Maryland: 'NE', Delaware: 'NE',
-  Ohio: 'MW', Michigan: 'MW', Indiana: 'MW', Illinois: 'MW', 'West Virginia': 'MW', Missouri: 'MW',
-  Wisconsin: 'NW', Minnesota: 'NW', Iowa: 'NW', Oregon: 'NW', Washington: 'NW',
-  Virginia: 'SE', Tennessee: 'SE', Georgia: 'SE', Kentucky: 'SE', Mississippi: 'SE', 'North Carolina': 'SE',
-  Texas: 'SW',
-};
+// State -> HS model region: data/state-regions.csv of the division (Division III: the Upper Midwest (WI, MN, IA) and
+// the one Oregon school use the Northwest models, which also splits the large Midwest group).
+const REGIONS: Region[] = ['NE', 'MW', 'NW', 'SE', 'SW'];
+const REGION_OF_STATE: Record<string, Region> = Object.fromEntries(DIV.table('state-regions').map((r) => { if (!REGIONS.includes(r.region as Region)) throw new Error(`state-regions.csv: ${r.state} has region "${r.region}" (one of ${REGIONS.join(', ')})`); return [r.state!, r.region as Region]; }));
 export const CAS_FIELDS = ['CASGRS', 'CASTRF', 'CASBLU', 'CASMUL'] as const; // the ELF's table at 0x1c6f630
 // Plan B (2026-11-30, after the first in-game test of the CAS fields: one end zone without text, the end zone colour
 // wrong and the EA SPORTS disc at midfield, since the compositor never uses a real team's logo): every team keeps its
 // own field id, the FLID its STAD row already had (126 distinct ids), and toolsields paints that field's
 // <FLID>FIELD_COL texture. Rows whose old FLID has no field bigfile or is shared with another STAD row get a spare
-// field id that no STAD row uses (all five are plain or designed 2048x4096/1024x2048 fields in qkl_fe2ig.ast).
-export const SPARE_FIELD: Record<string, string> = {
-  BROWNX: 'INTERN', // Bowdoin: no BROWNX_FIELD bigfile in qkl_fe2ig.ast
-  AIRFOR: 'CUSACH', // East Texas Baptist: AIRFOR is also STAD 260 (MWC Championship site)
-  PRANIK: 'NATCHA', // Bethel: PRANIK is also STAD 274 (Nike practice facility)
-  PITTSB: 'NEUTRB', // Olivet: PITTSB is also STAD 254 (American Championship site)
-  TROYST: 'HSNESM', // DePauw: TROYST is also STAD 256 (Sun Belt Championship site). Not MEMPHI: MEMPHI_FIELD_big holds ILLINO textures
-};
+// field id that no STAD row uses (plain or designed 2048x4096/1024x2048 fields in qkl_fe2ig.ast): data/spare-fields.csv
+// (keyed by the slot's old field id, so it holds for any division built on the same base; the notes name the D3 teams).
+export const SPARE_FIELD: Record<string, string> = DIV.map('spare-fields', 'flid', 'spare');
 export const EZ_MAX = 15; // EZTA/EZTB are 16-byte strings; Teambuilder saves use up to 16 characters, we keep one spare
 export const DEFAULT_CAPACITY = 4000; // when the real capacity is not sourced (the old FBS row held up to 101,821)
 
-// End zone school text where the name does not fit or reads badly (keys = team as in the locked list)
-const SCHOOL_EZ: Record<string, string> = {
-  'Wisconsin-Eau Claire': 'UW-EAU CLAIRE', 'Wisconsin-La Crosse': 'UW-LA CROSSE', 'Wisconsin-Oshkosh': 'UW-OSHKOSH',
-  'Wisconsin-Platteville': 'UW-PLATTEVILLE', 'Wisconsin-River Falls': 'UW-RIVER FALLS', 'Wisconsin-Stevens Point': 'STEVENS POINT',
-  'Wisconsin-Stout': 'UW-STOUT', 'Wisconsin-Whitewater': 'UW-WHITEWATER', 'East Texas Baptist': 'ETBU', 'Mary Hardin-Baylor': 'UMHB',
-  'Franklin & Marshall': 'F&M', 'Illinois Wesleyan': 'IWU', 'Christopher Newport': 'CNU', 'Vermont State Castleton': 'CASTLETON',
-  'William Paterson': 'WPU', 'Washington (St. Louis)': 'WASHU', 'Case Western Reserve': 'CASE WESTERN', 'Washington & Jefferson': 'W&J',
-};
-const NICK_EZ: Record<string, string> = { 'Fighting Muskies': 'MUSKIES', 'Battling Bishops': 'BISHOPS', 'Golden Tornadoes': 'TORNADOES' };
+// End zone text where the name does not fit or reads badly: data/end-zone.csv (kind school: key = team as in the team
+// list; kind nickname: key = the nickname)
+const ezOf = (kind: string) => Object.fromEntries(DIV.table('end-zone').filter((r) => r.kind === kind).map((r) => [r.key!, r.text!]));
+const SCHOOL_EZ: Record<string, string> = ezOf('school');
+const NICK_EZ: Record<string, string> = ezOf('nickname');
 export function endZoneTexts(team: string, nickname: string): [string, string] {
   const school = SCHOOL_EZ[team] ?? team.replace(/\s*\([^)]*\)/g, '').toUpperCase();
   let nick = NICK_EZ[nickname] ?? nickname.toUpperCase();

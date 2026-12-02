@@ -1,4 +1,5 @@
-// Fills installer/payload/<step>/ from the other tools' outputs, as listed in installer/payload-sources.json, and writes
+// Fills installer/payload/<step>/ from the other tools' outputs of the division (divisions/<key>/division.json: the
+// roster folder, the build folders and the "payload" block; --division <key> or DIVISION picks the division), and writes
 // one manifest.json per step. The payload folders are gitignored: they hold game-derived data and school marks.
 //   node installer/gather.mjs [--only roster,league,logos,conference,frontend,launcher,fields,uniforms]
 // Each step's manifest is what the installer checks before it writes anything (payload-steps.ts):
@@ -25,11 +26,26 @@ const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(h
 const require = createRequire(import.meta.url);
 const sha256 = (b) => createHash('sha256').update(b).digest('hex'), sha1 = (b) => createHash('sha1').update(b).digest('hex');
 const args = process.argv.slice(2), only = (() => { const i = args.indexOf('--only'); return i >= 0 ? new Set(args[i + 1].split(',')) : null; })();
-const src = JSON.parse(fs.readFileSync(path.join(here, 'payload-sources.json'), 'utf8'));
+// Where each step's files come from. Missing sources are reported and that step's payload is left empty.
+import { loadDivision } from '../tools/division/division.mjs';
+const DIV = loadDivision(), P = DIV.payload ?? {};
+const src = {
+  roster: { saves: [DIV.rosterDir('out', `BLUS31159-ROSTER-${DIV.identity.saves.roster}`)] },
+  league: { templates: [DIV.rosterDir('control', 'template', 'manifest.json'), DIV.rosterDir('control', 'stadiums', 'manifest.json'), DIV.buildDir('frontend', 'payload-intro', 'manifest.json'), DIV.buildDir('archiveXml', 'manifest.json')] },
+  logos: { teamCsv: DIV.rosterDir('control', 'TEAM.csv'), slotsCsv: DIV.rosterDir('control', 'slots.csv'), logosCsv: DIV.rosterFile('logos'), logosRoot: DIV.rosterDir(), ddsOverrides: P.logos?.ddsOverrides ?? [], scorebug: P.logos?.scorebug ?? true },
+  conference: { manifest: DIV.buildDir('conference', 'manifest.json'), shared: P.conference?.shared ?? 'combined' },
+  // frontend.hold: slots whose target, entry or label match a pattern are left out of the payload
+  frontend: { manifest: DIV.buildDir('frontend', 'manifest.json'), hold: P.frontend?.hold ?? [] },
+  launcher: { manifest: DIV.buildDir('frontend', 'launcher', 'manifest.json') },
+  fields: { manifest: DIV.buildDir('fields', 'payload', 'manifest.json') },
+  // extraSets: finished sets made elsewhere (ported teams); "folder" is the DLC folder name without the division's prefix
+  uniforms: { generated: DIV.buildDir('uniformsRun', 'out'), extraSets: (P.uniforms?.extraSets ?? []).map((x) => ({ ...x, folder: DIV.identity.dlcPrefix + x.folder })) },
+};
 const at = (p) => path.resolve(root, p);
-const out = (step) => path.join(here, 'payload', step);
+// Division III: installer/payload; another division: installer/payload-<key> (build.mjs reads the same folder)
+const out = (step) => path.join(here, DIV.key === 'd3' ? 'payload' : `payload-${DIV.key}`, step);
 const writeManifest = (step, m) => { fs.mkdirSync(out(step), { recursive: true }); fs.writeFileSync(path.join(out(step), 'manifest.json'), JSON.stringify(m, null, 1)); };
-const clean = (step) => { const d = out(step); if (!fs.existsSync(d)) return; for (const e of fs.readdirSync(d)) if (e !== '.gitkeep') fs.rmSync(path.join(d, e), { recursive: true }); };
+const clean = (step) => { const d = out(step); fs.mkdirSync(d, { recursive: true }); for (const e of fs.readdirSync(d)) if (e !== '.gitkeep') fs.rmSync(path.join(d, e), { recursive: true }); };
 function csv(file) {
   const rows = []; let row = [], cell = '', q = false; const t = fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
   for (let i = 0; i < t.length; i++) {
@@ -174,7 +190,7 @@ function uniforms() {
 
 // ---- conference: tools/conference build output (conference logos, title-game logos)
 // Only the slot streams named in its manifest are taken: never its check/ files (whole rebuilt entries holding EA's
-// untouched slots) and only the alt/ files when payload-sources.json asks for shared: "larger".
+// untouched slots) and only the alt/ files when division.json "payload" asks for conference shared: "larger".
 function conference() {
   clean('conference'); const C = src.conference, mf = at(C.manifest);
   if (!fs.existsSync(mf)) { report.push(`conference: ${C.manifest} not found`); writeManifest('conference', { format: 'zlib-dds', shared: '', targets: [] }); return; }

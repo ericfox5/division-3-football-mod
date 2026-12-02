@@ -4,7 +4,7 @@
 // build-template.mjs to have run.
 //   node d3-uniforms.mjs [teams.csv] [--out <dir>] [--only SLOT,SLOT]
 import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
-import { BUILD, HERE } from './src/paths.mjs'; import { DONORS, JERSEY_XML, GLOSS, NUMBER_STYLES } from './src/donors.mjs';
+import { BUILD, HERE, DLC_PREFIX, DIV } from './src/paths.mjs'; import { DONORS, JERSEY_XML, GLOSS, NUMBER_STYLES } from './src/donors.mjs';
 import { C, loadStock, texture, entry } from './src/stock.mjs';
 import { readPng, writePng, blank, clone, resize, crop, contactSheet, hexToRgb, lum, dist, text as label } from './src/img.mjs';
 import { parseCsv } from './src/csv.mjs';
@@ -15,7 +15,7 @@ const csvPath = args.find((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1
 const OUT = arg('--out') || path.join(BUILD, 'out'), only = arg('--only')?.toUpperCase().split(',');
 // Year token in part names. Not 2026: the FCS project's generator wrote <SLOT>_*_2026_* parts into the FCS mod's DLC
 // folders (e.g. BALLST_PANTSX_2026_WHITE), and stock parts use 1930-2013 (2021 in the FCS mod's archive). 2030 is in neither.
-const YEAR = arg('--year') || '2030';
+const YEAR = arg('--year') || DIV.identity.uniformYear || '2030'; // division.json identity.uniformYear (D2: 2031)
 const T = path.join(BUILD, 'template'); if (!fs.existsSync(path.join(T, 'template.json'))) throw new Error('run node build-template.mjs first');
 const TPL = JSON.parse(fs.readFileSync(path.join(T, 'template.json'), 'utf8'));
 const sha1 = (b) => createHash('sha1').update(b).digest('hex');
@@ -34,7 +34,7 @@ function spec(r) {
   // the first team colour that reads on the ground, else white or black
   const contrast = (bg, ...c) => c.find((x) => x && dist(x, bg) > 120) ?? readable(bg, [WHITE, BLACK]);
   const s = {
-    slot, team: r.team || slot, folder: r.dlc_folder || 'D3_DLC_MISC', P, S, X,
+    slot, team: r.team || slot, folder: r.dlc_folder || `${DLC_PREFIX}MISC`, P, S, X,
     helmet: { shell: H, logo: r.helmet_logo || '', facing: pick(r.helmet_logo_facing, ['none', 'left', 'right'], 'none', 'helmet_logo_facing'), scale: +(r.helmet_logo_scale || 1),
       stripe: pick(r.helmet_stripe, Object.keys(HELMET_STRIPES), 'none', 'helmet_stripe'), stripe1: col(r.helmet_stripe_1, contrast(H, S, P)), stripe2: col(r.helmet_stripe_2, null),
       facemask: col(r.facemask, [128, 130, 134]), bumper: col(r.bumper, null), bumperText: col(r.bumper_text_color, null), bumperFront: r.bumper_front || '', bumperBack: r.bumper_back || '', logoOutline: col(r.helmet_logo_outline, null), logoColor: col(r.helmet_logo_color, null), logoTint: col(r.helmet_logo_tint, null), logoTintDark: col(r.helmet_logo_tint_dark, null) },
@@ -42,7 +42,7 @@ function spec(r) {
     chest: r.chest || '', sleeve: pick(r.sleeve_stripe, SLEEVES, 'none', 'sleeve_stripe'), pantsStripe: pick(r.pants_stripe, PANTS_STRIPES, 'none', 'pants_stripe'),
     pantsLogo: (r.pants_logo || '').toLowerCase(),
     finish: pick(r.helmet_finish, ['gloss', 'metallic', 'chrome', 'matte'], 'gloss', 'helmet_finish'),
-    confPatch: r.conf_patch || '', confPatchMode: pick(r.conf_patch_mode, ['ink', 'silhouette'], 'ink', 'conf_patch_mode'),
+    confPatch: r.conf_patch || '', confPatchMode: pick(r.conf_patch_mode, ['ink', 'silhouette', 'light'], 'ink', 'conf_patch_mode'),
   };
   // custom sets: a side decal ("art.png|ax,ay,bx,by|fx,fy,tx,ty": the art's two lower tips laid from -> to on the left
   // half, mirrored on the right), part names/tokens, an alternate helmet and jersey worn as the "Alt #1" official

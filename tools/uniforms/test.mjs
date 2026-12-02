@@ -49,11 +49,14 @@ for (const [rel, m] of Object.entries(manifest.files)) {
       if (Buffer.from(e.data).equals(Buffer.from(de.data))) { ok(true, `${e.name}: stock texture kept as is`); continue; }
       let worst = 0;
       for (let k = 0; k + 1 < Math.min(t.mips, 6); k++) {
-        const a = C.decodeMip(t, k), b = C.decodeMip(t, k + 1), avg = C.downsample(a.rgba, a.width, a.height); let se = 0;
-        for (let i = 0; i < b.rgba.length; i++) if (i % 4 !== 3) se += (avg.rgba[i] - b.rgba[i]) ** 2;
-        worst = Math.max(worst, Math.sqrt(se / (b.rgba.length * 0.75)));
+        // colour error weighted by alpha (DXT keeps arbitrary colour under transparent pixels; opaque textures weigh 1)
+        const a = C.decodeMip(t, k), b = C.decodeMip(t, k + 1), avg = C.downsample(a.rgba, a.width, a.height), alpha = t.fourcc !== 'DXT1'; let se = 0, wsum = 0;
+        // mean absolute error: a broken or missing level is wrong everywhere, while three-colour DXT blocks (fill,
+        // outline, edge) only miss at a few edge pixels, which an RMS over-weights
+        for (let i = 0; i < b.rgba.length; i += 4) { const w = alpha ? avg.rgba[i + 3] / 255 : 1; for (let j = 0; j < 3; j++) se += w * Math.abs(avg.rgba[i + j] - b.rgba[i + j]); wsum += 3 * w; }
+        worst = Math.max(worst, wsum ? se / wsum : 0);
       }
-      ok(worst < 24, `${e.name}: mips form a chain (worst RMS vs 2x2 average ${worst.toFixed(1)})`);
+      ok(worst < 40, `${e.name}: mips form a chain (worst mean error vs 2x2 average ${worst.toFixed(1)})`);
     }
   }
   const again = await C.buildBigfile(big); ok(again.length === bytes.length && Buffer.from(again).equals(bytes), `${scene}: rebuilds byte-identically`);

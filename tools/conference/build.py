@@ -1,9 +1,9 @@
-# D3 conference art: conference logos (conflogos bigfile) and conference title-game logos (bowllogos bigfile).
+# Conference art of the division: conference logos (conflogos bigfile) and conference title-game logos (bowllogos
+# bigfile). Which conference sits on which slot comes from the division's default layout (divisions/<key>/division.json).
 #
-# usage (from anywhere; paths are arguments, the game archive is only read):
-#   python -I build.py --archive "<D3 copy>\PS3_GAME\USRDIR\qkl_interface.ast" \
-#       --logos "<Rosters>\d3-2026\logos\conf" --bowl-csv "<Rosters>\d3-2026\control\template\BOWL.csv" \
-#       --out "<ncaa-14-d3-mod>\.build\conference" [--shared combined|larger]
+# usage (from anywhere; the game archive is only read; every path has a default from the division config):
+#   python -I build.py [--division d3] [--archive <base qkl_interface.ast>] [--logos <roster folder>\logos\conf]
+#       [--bowl-csv <roster folder>\control\template\BOWL.csv] [--out <build folder>] [--shared combined|larger]
 #
 # Writes to --out:
 #   payload/conflogos/<id>.zdds, payload/bowllogos/<id>.zdds   zlib-compressed DDS, one per slot (the installer payload)
@@ -16,6 +16,23 @@ import argparse, csv, io, json, os, struct, sys, zlib
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bgfa import Bigfile, archive_entry, sha256
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'division'))
+from division import load_division, strip_division_arg
+DIV = load_division(); strip_division_arg()
+ON_WHITE = {c['logo'] for c in DIV.conferences if c.get('logoOnWhite')}   # logos shipped on a white square
+
+
+def slot_rows():
+    """One row per conference slot of the default layout: cgid, conference (the slot's name), logos (file keys joined
+    by +, or @independents for the at-large group's own mark), title_label, larger (the logo of the larger conference
+    of a shared slot)."""
+    rows = []
+    for s in DIV.layout()['slots']:
+        groups = [DIV.group_by_key[k] for k in dict.fromkeys(m['key'] for m in s['members'])]   # one conference split into its own divisions counts once
+        if s['atLarge']: rows.append({'cgid': str(s['cgid']), 'conference': s['cnam'], 'logos': '@independents', 'title_label': '', 'larger': []}); continue
+        larger = [DIV.group_by_key[k]['logo'] for k in s.get('largerLogo', [])] or [groups[0]['logo']]
+        rows.append({'cgid': str(s['cgid']), 'conference': s['cnam'], 'logos': '+'.join(g['logo'] for g in groups), 'title_label': s['cnam'], 'larger': larger})
+    return rows
 
 CONFLOGOS = 0x305ae6dd00ddc25c   # fnv1a64("ION\NCAA\ART\COMMON\SWAPPABLES\CONFLOGOS")
 BOWLLOGOS = 0xe3f9a2f5efa33906   # fnv1a64("ION\NCAA\ART\COMMON\SWAPPABLES\BOWLLOGOS")
@@ -47,7 +64,7 @@ def key_white(im, tol=28):
 
 def load_logo(logos_dir, key):
     im = Image.open(os.path.join(logos_dir, key + '.png')).convert('RGBA')
-    if key == 'ncac': im = key_white(im)   # the only source on a white square (research\d3-logos.csv: transparent=no)
+    if key in ON_WHITE: im = key_white(im)   # a source on a white square (logos research: transparent=no)
     bbox = im.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox()
     return im.crop(bbox) if bbox else im
 
@@ -87,11 +104,11 @@ def independents_mark(W, H):
     """The at-large group's mark: text only, drawn here (not anyone's trademark)."""
     c = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(c)
     big = font(round(H * 0.50), 'Bold Condensed'); small = font(round(H * 0.135), 'Bold SemiCondensed')
-    text_center(d, W / 2, H * 0.12, 'D3', big, NAVY, stroke=max(2, W // 64), stroke_fill=WHITE)
+    text_center(d, W / 2, H * 0.12, DIV.identity['wordShort'], big, NAVY, stroke=max(2, W // 64), stroke_fill=WHITE)
     # bar with the word, so it reads on light and dark menus
     bw, bh, by = W * 0.94, H * 0.21, H * 0.68
     d.rounded_rectangle((W / 2 - bw / 2, by, W / 2 + bw / 2, by + bh), radius=bh * 0.2, fill=NAVY, outline=WHITE, width=max(2, W // 96))
-    text_center(d, W / 2, by + bh * 0.10, 'INDEPENDENTS', small, WHITE)
+    text_center(d, W / 2, by + bh * 0.10, DIV.at_large['logoWord'], small, WHITE)
     return c
 
 def title_badge(ims, label, W=256, H=256):
@@ -140,21 +157,22 @@ def sheet(items, path, cell=150, cols=6, bg=(70, 70, 70, 255)):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--archive', required=True); ap.add_argument('--logos', required=True)
-    ap.add_argument('--bowl-csv', required=True); ap.add_argument('--out', required=True)
+    # the originals come from the mod drop the copy was made from (as the front-end art does), which no install changes
+    ap.add_argument('--archive', default=DIV.usrdir('modDrop', 'qkl_interface.ast')); ap.add_argument('--logos', default=DIV.roster_dir(*DIV.files['conferenceLogos'].split('/')))
+    ap.add_argument('--bowl-csv', default=DIV.roster_dir('control', 'template', 'BOWL.csv')); ap.add_argument('--out', default=DIV.build_dir('conference'))
     ap.add_argument('--shared', choices=['combined', 'larger'], default='combined')
     a = ap.parse_args()
     out = a.out
     for sub in ('payload/conflogos', 'payload/bowllogos', 'preview', 'check', 'alt'): os.makedirs(os.path.join(out, sub), exist_ok=True)
 
-    confs = list(csv.DictReader(open(os.path.join(HERE, 'conferences.csv'), encoding='utf-8')))
+    confs = slot_rows()
     # which bowl logo id each conference's title game uses (BOWL.BLGO of the week-16 rows, by tie-in conference)
     title_blgo = {}
     for r in csv.DictReader(open(a.bowl_csv, encoding='utf-8')):
         if r['SEWN'] == '16' and r['BCI1'] == r['BCI2']: title_blgo[int(r['BCI1'])] = int(r['BLGO'])
 
-    # the larger conference of each shared slot (team counts from the locked list): SAA 8 > ASC 6; Empire 8 = NEWMAC = 8
-    larger = {'asc+saa': ['saa'], 'empire8+newmac': ['empire8']}
+    # the larger conference of each shared slot: the slot's "largerLogo" in division.json (else its first conference)
+    larger = {r['logos']: r['larger'] for r in confs}
     def art(row, mode):
         if row['logos'] == '@independents': return None
         keys = row['logos'].split('+')
@@ -227,7 +245,7 @@ def main():
     sheet([x for pair in zip(previews_old, previews_new) for x in pair], os.path.join(out, 'preview', 'before-after.png'), cols=8)
     if alt_items: sheet(alt_items, os.path.join(out, 'preview', 'shared-slot-choices.png'), cols=4)
     manifest['notes'] = [
-        'Slots are found by inner hash (prefix << 32 | id), never by index. conflogos id = CGID; bowllogos id = BOWL.BLGO of the title-game row (= CGID in the D3 template).',
+        'Slots are found by inner hash (prefix << 32 | id), never by index. conflogos id = CGID; bowllogos id = BOWL.BLGO of the title-game row (= CGID in the ' + DIV.identity['wordShort'] + ' template).',
         'Insert like the team logos: append each stream inside the bigfile at an offset aligned to max(16, 1 << shift), repoint its record (offset >> shift, csize, usize - csize, widths from the header), then write the grown bigfile at the end of the archive and repoint the archive record.',
         'check/*.bin are the whole rebuilt entries from this archive, for a hand test only; they contain stock EA art and must not be shipped.',
     ]

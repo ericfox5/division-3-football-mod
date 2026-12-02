@@ -6,10 +6,11 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { replaceSlots, readBigfile, slotDds, sha256 } from '../../installer/src/bgfa.ts';
 
-const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(here, '..', '..');
+import { loadDivision } from '../division/division.mjs';
+const DIV = loadDivision();
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const usrdir = opt('--usrdir', 'C:\\\\Users\\\\YOU\\Games\\D3 Football\\D3 Football\\PS3_GAME\\USRDIR');
-const build = path.join(repo, '.build', 'frontend'), test = path.join(build, 'test');
+const usrdir = opt('--usrdir', DIV.usrdir('gameCopy'));
+const build = DIV.buildDir('frontend'), test = path.join(build, 'test');
 const man = JSON.parse(fs.readFileSync(path.join(build, 'manifest.json'), 'utf8'));
 fs.mkdirSync(test, { recursive: true });
 const archives = [...new Set(man.targets.map((t) => t.archive))];

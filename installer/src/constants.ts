@@ -1,5 +1,6 @@
 // The two games and the patch entries the installer ships. Anything that may need to change after an in-game test is
-// data in this file.
+// data in this file. What belongs to the division (title id, title, names) comes from divisions/<key>/division.json.
+import { ID } from './division.ts';
 
 /** The game the user already owns and plays in RPCS3. It is only read. */
 export const SOURCE = {
@@ -15,16 +16,16 @@ export const SOURCE = {
 
 /** The separate copy the installer makes. */
 export const TARGET = {
-  serial: 'DIII00026',
-  title: 'D3 Football',
+  serial: ID.titleId,   // Division III: DIII00026
+  title: ID.title,      // Division III: "D3 Football"
   /** App versions the patch entries are listed and enabled for (the disc says 01.00, the update says 01.02). */
   versions: ['01.00', '01.02'],
-} as const;
+};
 
 export interface GameId { serial: string; title: string; versions: readonly string[] }
 
-/** Backups are written next to an RPCS3 file before its first change: <file>.bak-d3-<stamp>. */
-export const BACKUP_TAG = 'bak-d3';
+/** Backups are written next to an RPCS3 file before its first change: <file>.<tag>-<stamp> (Division III: bak-d3). */
+export const BACKUP_TAG = ID.backupTag;
 
 /** Entries taken from the private patch file at build time, in install order (the 100-player entry re-writes one
  *  word inside the All-Conference fix's block and must come after it). */
@@ -43,7 +44,7 @@ export const SHARED_PATCHES = [
 export const NEVER_SHIP: RegExp[] = [/sign-in/i, /do not share/i, /^FCS online:/i, /^Online Dynasty:/i];
 export const mayShip = (name: string) => !NEVER_SHIP.some((r) => r.test(name));
 
-// ---- "D3 Football: own save folders" -------------------------------------------------------------------------------
+// ---- "<title>: own save folders" -----------------------------------------------------------------------------------
 // The 1.02 executable holds the title id "BLUS31159" as text in several places. Each row below is one of them. A row
 // with patch: true is overwritten with the new id (same length, 9 characters) by an RPCS3 utf8 patch line. To try a
 // different set of strings, change this table and raise patchVersion.
@@ -60,10 +61,10 @@ export const mayShip = (name: string) => !NEVER_SHIP.some((r) => r.test(name));
 export type SaveStringStatus = 'confirmed as part of the 1.1 set' | 'not patched';
 export interface SaveString { addr: number; what: string; patch: boolean; status: SaveStringStatus }
 export const OWN_SAVES = {
-  name: 'D3 Football: own save folders',
-  author: 'ncaa-14-d3-mod',
+  name: `${ID.title}: own save folders`,
+  author: ID.toolName,
   patchVersion: '1.1',
-  notes: 'Title id strings in the 1.02 executable (save folder prefixes, HDD cache folder name and two more) -> the new title id, so D3 Football can keep its own saves apart from NCAA Football 14. Version 1.1 confirmed in game on 2026-11-30.',
+  notes: `Title id strings in the 1.02 executable (save folder prefixes, HDD cache folder name and two more) -> the new title id, so ${ID.title} can keep its own saves apart from NCAA Football 14. Version 1.1 confirmed in game on 2026-11-30.`,
   strings: [
     { addr: 0x017586c8, what: 'save folder prefix 1 of 4 (DYNASTY, ROSTER, PROFILE, TUNING)', patch: true, status: 'confirmed as part of the 1.1 set' },
     { addr: 0x017586e0, what: 'save folder prefix 2 of 4', patch: true, status: 'confirmed as part of the 1.1 set' },

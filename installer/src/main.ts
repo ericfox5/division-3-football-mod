@@ -26,6 +26,7 @@ import { OWN_SAVES, SHARED_PATCHES, SOURCE, TARGET, mayShip } from './constants.
 import { findGame, removeGame } from './games-yml.ts';
 import { disablePatches, unlistPatches, type PatchEntry } from './patches.ts';
 import { DATA_FOLDER, asset, inExe, store } from './payload.ts';
+import { ID } from './division.ts';
 import { StepRefused, type RosterPrefix } from './payload-steps.ts';
 import os from 'node:os';
 import { findRpcs3, locate, sfoTitleId, type Source } from './rpcs3.ts';
@@ -208,7 +209,7 @@ function uninstallConfig(src: Source, changes: Changes, names: string[]) {
 
 // ---- main ----------------------------------------------------------------------------------------------------------
 export async function main(argv: string[]): Promise<void> {
-  say(`${TARGET.title} installer ${version}: a Division III football mod for ${SOURCE.title} (PS3) in RPCS3`);
+  say(`${TARGET.title} installer ${version}: a ${ID.wordSentence} football mod for ${SOURCE.title} (PS3) in RPCS3`);
   const o = parseArgs(argv);
   if (o.help) { say(HELP); return; }
   if (o.dryRun) say('DRY RUN: nothing will be changed.');
@@ -265,7 +266,7 @@ export async function main(argv: string[]): Promise<void> {
 
   // disk space, checked before anything is written
   const need = spaceNeeded(src, dest, destHdd, o.data);
-  const backupBase = process.env.D3_BACKUP_ROOT || path.join(process.env.LOCALAPPDATA || os.homedir(), 'ncaa-14-d3-mod', 'backups');
+  const backupBase = process.env.D3_BACKUP_ROOT || path.join(process.env.LOCALAPPDATA || os.homedir(), ID.toolName, 'backups');
   const destDrive = path.parse(path.resolve(dest)).root.toLowerCase(), backupDrive = path.parse(path.resolve(backupBase)).root.toLowerCase();
   const onDest = need.copy + need.content + (destDrive === backupDrive ? need.backups : 0), free = freeOn(dest);
 
