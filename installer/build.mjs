@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { build } from 'esbuild';
 import { loadDivision } from '../tools/division/division.mjs';
+import { assertNoLeaks } from './leak-guard.mjs';
 // the division is fixed before the installer sources load (they read DIVISION when they are not bundled)
 const DIV = loadDivision(); process.env.DIVISION = DIV.key; const ID = DIV.identity;
 const { SHARED_PATCHES, SOURCE, OWN_SAVES, mayShip, ownSavesBlock } = await import('./src/constants.ts');
@@ -97,11 +98,14 @@ if (args.includes('--no-exe')) process.exit(0);
 const assets = { 'generated/patches.json': path.join(gen, 'patches.json'), 'generated/payload-index.json': path.join(gen, 'payload-index.json') };
 for (const [key, file] of embedded) assets[key] = file;
 const seaCfg = path.join(dist, 'sea-config.json'), blob = path.join(dist, 'sea-prep.blob');
-fs.writeFileSync(seaCfg, JSON.stringify({ main: bundle, output: blob, disableExperimentalSEAWarning: true, useCodeCache: false, assets }, null, 1));
-run(process.execPath, ['--experimental-sea-config', seaCfg]);
+// main is named without its folder (node runs in dist): the exe keeps that name for its error messages, and a full
+// path would put this PC's user name and folders into every copy
+fs.writeFileSync(seaCfg, JSON.stringify({ main: path.basename(bundle), output: blob, disableExperimentalSEAWarning: true, useCodeCache: false, assets }, null, 1));
+{ const r = spawnSync(process.execPath, ['--experimental-sea-config', seaCfg], { cwd: dist, stdio: 'inherit', shell: false }); if (r.status !== 0) throw new Error(`node --experimental-sea-config failed (exit ${r.status})`); }
 const exe = path.join(dist, ID.installerExe);
 fs.copyFileSync(process.execPath, exe);
 run(process.execPath, [path.join(root, 'node_modules', 'postject', 'dist', 'cli.js'), exe, 'NODE_SEA_BLOB', blob, '--sentinel-fuse', 'NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2']);
+assertNoLeaks([exe], [root]); // stops the build: no home folder, user name, C:\Users\ or OneDrive in the exe
 const sum = sha256(fs.readFileSync(exe));
 fs.writeFileSync(`${exe}.sha256`, `${sum} *${path.basename(exe)}\n`);
 console.log(`exe: ${exe} (${(fs.statSync(exe).size / 1048576).toFixed(0)} MB) version ${version}; sha256 ${sum}`);
@@ -118,6 +122,7 @@ const zipFile = path.join(rel, ID.dataZip);
   await writeZip(zipFile, list.map((f) => ({ name: [ID.dataFolder, ...path.relative(dataDir, f).split(path.sep)].join('/'), file: f })));
 }
 const assetsOut = [path.join(rel, path.basename(exe)), zipFile];
+assertNoLeaks([zipFile], [root], { user: false }); // the data zip (the exe was checked above with the user name too)
 const sums = assetsOut.map((f) => { const h = createHash('sha256'), fd = fs.openSync(f, 'r'), b = Buffer.alloc(1 << 22); for (let n; (n = fs.readSync(fd, b, 0, b.length, null)) > 0;) h.update(b.subarray(0, n)); fs.closeSync(fd); return `${h.digest('hex')}  ${path.basename(f)}`; });
 fs.writeFileSync(path.join(rel, 'SHA256SUMS'), sums.join('\n') + '\n');
 for (const f of assetsOut) { const size = fs.statSync(f).size; if (size >= 2 ** 31) throw new Error(`${path.basename(f)} is ${size} bytes: over GitHub's 2 GiB per-asset limit`); console.log(`release: ${path.basename(f)} ${(size / 1048576).toFixed(1)} MB`); }

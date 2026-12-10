@@ -5,7 +5,7 @@
 // PGID, and the 100-player roster patch turns a PGID into its team by / 100 (0x44098c) where the stock game used / 70:
 // stored rosters left at 70 resolve to the wrong team (a generic player read from another team's PLAY row). These
 // functions re-key them; in that DB only PLST.PGID, PLST.POID and DCST.PGID hold these ids.
-import { parseTdb, serializeTdb, verifyTdb, FILE_HEADER_SIZE, DIR_ENTRY_SIZE, TABLE_HEADER_SIZE, EOF_CRC_SIZE, type TdbFile, type TdbTable } from '../tdb/index.ts';
+import { parseTdb, verifyTdb, tdbChecksum, BIG_ENDIAN, FILE_HEADER_SIZE, DIR_ENTRY_SIZE, TABLE_HEADER_SIZE, EOF_CRC_SIZE, type TdbFile, type TdbTable } from '../tdb/index.ts';
 import { STRIDES, pgidOf, slotOfPgid, teamOfPgid } from './roster.ts';
 
 export const STDA_ENTRY_HASH = 0xb57b5e0ae8e74714n;
@@ -60,36 +60,70 @@ function tablePositions(file: TdbFile): Map<TdbTable, number> {
   return out;
 }
 
+const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && Buffer.from(a.buffer, a.byteOffset, a.length).equals(Buffer.from(b.buffer, b.byteOffset, b.length));
+
+// Puts the record data of the named tables of `edited` (a parse of `bytes`, changed in memory) into a copy of `bytes`
+// and recomputes the checksum that covers each of those tables (the next table's priorCrc word, or the EOF CRC after
+// the last table). Every other byte is copied from `bytes` as it is: the DB is never re-serialized, so a DB that would
+// not come out of the serializer byte for byte (a mod's DB with old bytes left after its end, for example) is changed
+// only where it has to be. Guards: `bytes` must verify; the edit may change nothing but those tables' record data (no
+// header, directory, field definition, index or record count); the result has the same length, verifies, reads back
+// with the new record data, and differs from `bytes` only inside that record data and those checksum words.
+export function spliceTableData(bytes: Uint8Array, edited: TdbFile, names: readonly string[]): { bytes: Uint8Array; changed: [start: number, end: number][] } {
+  const before = parseTdb(bytes);
+  const bad = verifyTdb(bytes, before); if (bad.length) throw new Error(`the DB does not verify before the change: ${JSON.stringify(bad.slice(0, 3))}`);
+  const refuse = (what: string): never => { throw new Error(`${what} changed; only the record data of ${names.join(' / ')} may change; refusing`); };
+  if (JSON.stringify(edited.header) !== JSON.stringify(before.header)) refuse('the DB header');
+  if (edited.directory.length !== before.directory.length || edited.directory.some((d, i) => d.offset !== before.directory[i]!.offset || !sameBytes(d.nameRaw, before.directory[i]!.nameRaw))) refuse('the table directory');
+  if (edited.tables.length !== before.tables.length) refuse('the list of tables');
+  edited.tables.forEach((t, k) => {
+    const o = before.tables[k]!;
+    if (!sameBytes(t.nameRaw, o.nameRaw)) refuse(`table ${k} (${o.name})`);
+    if (JSON.stringify(t.header) !== JSON.stringify(o.header)) refuse(`the header of ${o.name}`);
+    if (!sameBytes(t.fieldDefsRaw, o.fieldDefsRaw) || !sameBytes(t.index, o.index)) refuse(`the field definitions or index of ${o.name}`);
+    if (t.data.length !== o.data.length) refuse(`the record storage size of ${o.name}`);
+    if (!names.includes(o.name) && !sameBytes(t.data, o.data)) refuse(`the records of ${o.name}`);
+  });
+  const ks = names.map((n) => { const k = before.tables.findIndex((t) => t.name === n); if (k < 0) throw new Error(`no table ${n}`); return k; });
+  const pos = tablePositions(before), out = new Uint8Array(bytes), allowed: [number, number][] = [];
+  const dv = new DataView(out.buffer, out.byteOffset, out.byteLength), le = before.header.endian !== BIG_ENDIAN;
+  for (const k of ks) {
+    const o = before.tables[k]!, start = pos.get(o)! + TABLE_HEADER_SIZE + o.fieldDefsRaw.length;
+    out.set(edited.tables[k]!.data, start); allowed.push([start, start + o.data.length]);
+  }
+  // the checksums once all the new data is in (one named table may directly follow another)
+  for (const k of ks) {
+    const o = before.tables[k]!, next = before.tables[k + 1], body = pos.get(o)! + TABLE_HEADER_SIZE;
+    const at = next ? pos.get(next)! : before.header.dbSize - EOF_CRC_SIZE;
+    dv.setUint32(at, tdbChecksum(out, body, body + o.fieldDefsRaw.length + o.data.length + o.index.length), le); allowed.push([at, at + 4]);
+  }
+  if (out.length !== bytes.length) throw new Error(`the rewritten DB is ${out.length} bytes, the original ${bytes.length}`);
+  const back = parseTdb(out); const bad2 = verifyTdb(out, back); if (bad2.length) throw new Error(`the rewritten DB does not verify: ${JSON.stringify(bad2.slice(0, 3))}`);
+  for (const k of ks) if (!sameBytes(back.tables[k]!.data, edited.tables[k]!.data)) throw new Error(`${before.tables[k]!.name} does not read back from the rewritten DB`);
+  const changed: [number, number][] = [];
+  for (let i = 0; i < out.length; i++) {
+    if (out[i] === bytes[i]) continue;
+    if (!allowed.some(([a, b]) => i >= a && i < b)) throw new Error(`byte ${i} changed outside ${names.join(' / ')} and their checksums; refusing`);
+    const last = changed[changed.length - 1];
+    if (last && last[1] === i) last[1] = i + 1; else changed.push([i, i + 1]);
+  }
+  return { bytes: out, changed };
+}
+
 export interface StdaRewrite { bytes: Uint8Array; result: GenericRekeyResult; changed: [start: number, end: number][] }
 // Re-key a standard-data DB image (the archive entry's bytes). The input must verify; the output has the same length,
 // verifies, and differs from the input only inside PLST / DCST record data and the checksum that covers each of them
-// (the next table's priorCrc word, or the EOF CRC for the last table). Anything else throws, so a caller can write the
-// changed ranges into the archive in place. Already re-keyed: the input comes back with no changed ranges. `edit` runs
-// on the re-keyed DB before it is written (a generic team swap, generic-swap.ts) under the same checks.
+// (the next table's priorCrc word, or the EOF CRC for the last table): spliceTableData, which never re-serializes the
+// DB. Anything else throws, so a caller can write the changed ranges into the archive in place. Already re-keyed: the
+// input comes back with no changed ranges. `edit` runs on the re-keyed DB before it is written (a generic team swap,
+// generic-swap.ts) under the same checks.
 export function rewriteStandardData(bytes: Uint8Array, opts: { to?: number; edit?: (file: TdbFile) => void } = {}): StdaRewrite {
   const file = parseTdb(bytes);
   if (!isStandardDataDb(file)) throw new Error('not the standard-data DB (no PLST / DCST table)');
   const bad = verifyTdb(bytes, file); if (bad.length) throw new Error(`the DB does not verify before the change: ${JSON.stringify(bad.slice(0, 3))}`);
-  const pos = tablePositions(file);
   const result = rekeyGenericRosters(file, opts);
   opts.edit?.(file);
   if (!result.cells && !opts.edit) return { bytes, result, changed: [] };
-  const out = serializeTdb(file, { padTo: bytes.length });
-  if (out.length !== bytes.length) throw new Error(`the rewritten DB is ${out.length} bytes, the original ${bytes.length}`);
-  const back = parseTdb(out); const bad2 = verifyTdb(out, back); if (bad2.length) throw new Error(`the rewritten DB does not verify: ${JSON.stringify(bad2.slice(0, 3))}`);
-  const allowed: [number, number][] = [];
-  for (const name of ['PLST', 'DCST']) {
-    const t = file.table(name), p = pos.get(t)!, k = file.tables.indexOf(t), next = file.tables[k + 1];
-    const start = p + TABLE_HEADER_SIZE + t.fieldDefsRaw.length;
-    allowed.push([start, start + t.data.length]);
-    if (next) allowed.push([pos.get(next)!, pos.get(next)! + 4]); else allowed.push([file.header.dbSize - EOF_CRC_SIZE, file.header.dbSize]);
-  }
-  const changed: [number, number][] = [];
-  for (let i = 0; i < out.length; i++) {
-    if (out[i] === bytes[i]) continue;
-    if (!allowed.some(([a, b]) => i >= a && i < b)) throw new Error(`byte ${i} changed outside PLST / DCST and their checksums; refusing`);
-    const last = changed[changed.length - 1];
-    if (last && last[1] === i) last[1] = i + 1; else changed.push([i, i + 1]);
-  }
-  return { bytes: out, result, changed };
+  const r = spliceTableData(bytes, file, ['PLST', 'DCST']);
+  return { bytes: r.bytes, result, changed: r.changed };
 }

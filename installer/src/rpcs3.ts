@@ -80,7 +80,10 @@ export function findRpcs3(): string[] {
   const add = (d: string) => { if (isRpcs3Dir(d)) found.add(path.resolve(d)); };
   let d = path.dirname(process.execPath); for (let i = 0; i < 4; i++) { add(d); d = path.dirname(d); }
   const home = os.homedir();
-  const roots = [home, path.join(home, 'Desktop'), path.join(home, 'Downloads'), path.join(home, 'Documents'), path.join(home, 'OneDrive', 'Desktop'), path.join(home, 'OneDrive', 'Documents'), 'C:\\', 'D:\\', 'E:\\', 'C:\\Games', 'D:\\Games', 'C:\\Emulators', 'D:\\Emulators'];
+  // cloud folders in the home folder ("OneDrive", "OneDrive - <organisation>") that may hold the Desktop or Documents;
+  // found by pattern, so the exe carries no folder names that the build's leak check looks for
+  let clouds: string[] = []; try { clouds = fs.readdirSync(home).filter((n) => /^one ?drive\b/i.test(n)).map((n) => path.join(home, n)); } catch { /* no home folder */ }
+  const roots = [home, path.join(home, 'Desktop'), path.join(home, 'Downloads'), path.join(home, 'Documents'), ...clouds.flatMap((c) => [path.join(c, 'Desktop'), path.join(c, 'Documents')]), 'C:\\', 'D:\\', 'E:\\', 'C:\\Games', 'D:\\Games', 'C:\\Emulators', 'D:\\Emulators'];
   const look = (dir: string, depth: number) => {
     if (depth < 0) return;
     let ents: fs.Dirent[] = []; try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }

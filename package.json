@@ -1,7 +1,7 @@
 {
   "name": "division-3-football-mod",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "D3 Football: a Division III football mod for NCAA Football 14 (PS3) in RPCS3. Fan project, not affiliated with EA or the NCAA.",
   "repository": {
     "type": "git",
