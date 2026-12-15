@@ -33,14 +33,16 @@ football. Your NCAA Football 14 install and its saves are not changed.
 - The game can be unmodded or have College Football Revamped, 14Forever, the FCS mod or another mod on it. The
   installer reads only the parts of the game that mods leave alone and does not change your game. If it stops and
   says a game file is missing or changed, please open an issue.
-- About 11.3 GB of free disk space for the game, plus about 6.8 GB for the data the installer downloads.
+- About 12 GB of free disk space for the game, plus about 10 GB for the data the installer downloads (about 11 GB
+  from an unmodded game).
 
 ## Downloads
 
 The [latest release](https://github.com/ericfox5/division-3-football-mod/releases/latest) has:
 
-- **D3.exe**: the installer. It downloads the game data itself, about 6.8 GB. The data files are in a
-  separate `data-` release; you do not need to download them.
+- **D3.exe**: the installer. It downloads the game data itself: about 10.1 GB for a new install (11.3 GB from an
+  unmodded game), about 755 MB to update 2.0.4. The data files are in a separate `data-` release; you do not need to
+  download them.
 - **SHA256SUMS**: the checksum of D3.exe.
 
 ## Install (RPCS3)
@@ -155,9 +157,14 @@ that are not in this repository: the stock 1.02 program and the PS3 signing, sav
 - D3 Football is made by Eric Fox and builds on the [FCS mod](https://fcs-mod.online) project.
 - Game engine (2.0): 14Forever by Fang, used and shared with his permission. 14Forever is built on College Football
   Revamped.
+- The download for an unmodded game carries uniform, stadium and video work from College Football Revamped (V21);
+  all credit for that work goes to the CFBR team.
 - Art from TheFloridaManCustoms, used with permission. D3 Football 1.0.x also starts its dynasty and roster data from
   the FCS mod by TheFloridaManCustoms.
+- Uniform templates by Mith, stripe template by YD, adidas WVN A1/Tiretread templates by Slab.
 - Title lettering: Alfa Slab One by JM Sole (SIL Open Font License).
+- Score bug nicknames: Sedgwick Ave Display by Kevin Burke and Pedro Vergani (SIL Open Font License 1.1). Only the
+  finished pictures are in the game, no font files.
 - Thanks to the NCAA Football 14 modding community and the RPCS3 team.
 
 Not affiliated with or endorsed by EA, the NCAA, any conference or any school. This repository holds no game files.
