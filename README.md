@@ -41,8 +41,8 @@ football. Your NCAA Football 14 install and its saves are not changed.
 
 The [latest release](https://github.com/ericfox5/division-3-football-mod/releases/latest) has:
 
-- **D3.exe**: the installer. It downloads the game data itself: about 11.0 GB for a new install (12.2 GB from an
-  unmodded game), about 905 MB to update 2.0.5. The data files are in a separate `data-` release; you do not need to
+- **D3.exe**: the installer. It downloads the game data itself: about 11.1 GB for a new install (12.3 GB from an
+  unmodded game), about 136 MB to update 3.0.0. The data files are in a separate `data-` release; you do not need to
   download them.
 - **SHA256SUMS**: the checksum of D3.exe.
 
