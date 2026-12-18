@@ -3,7 +3,7 @@
 Turns your own copy of **NCAA Football 14 for PS3** into **D3 Football**, a separate game with Division III college
 football. Your NCAA Football 14 install and its saves are not changed.
 
-**D3 Football 3.0** (230 teams, for RPCS3) is the current version. On a real PS3 with HEN or CFW, use
+**D3 Football 4.0** (244 teams, for RPCS3) is the current version. On a real PS3 with HEN or CFW, use
 [D3 Football 1.0.2](#real-ps3-hen-or-cfw) (126 teams).
 
 ![Gameplay](docs/img/screens/01.png)
@@ -14,8 +14,8 @@ football. Your NCAA Football 14 install and its saves are not changed.
 
 ## What you get
 
-- **230 Division III teams** in 22 whole conferences plus 41 independents, with names, colors and logos. 3.0 adds 38
-  programs from the SCIAC, the Conference of New England, the NACC, the MASCAC and USA South.
+- **244 Division III teams** in 22 whole conferences plus 55 independents, with names, colors and logos. 4.0 adds
+  14 programs from the UMAC, the SCAC and USA South, and Keystone, as independents.
 - **2026 rosters:** 90-man rosters and coaching staffs taken from the schools' own athletics sites.
 - **Uniforms and home fields** for every team, in small-school stadiums.
 - **Dynasty:** the D3 conferences, the polls, ten conference title games and the D3 playoffs ("NCAA D3 First Round",
@@ -34,15 +34,15 @@ football. Your NCAA Football 14 install and its saves are not changed.
 - The game can be unmodded or have College Football Revamped, 14Forever, the FCS mod or another mod on it. The
   installer reads only the parts of the game that mods leave alone and does not change your game. If it stops and
   says a game file is missing or changed, please open an issue.
-- About 12 GB of free disk space for the game, plus about 11 GB for the data the installer downloads (about 12 GB
+- About 12 GB of free disk space for the game, plus about 12 GB for the data the installer downloads (about 13 GB
   from an unmodded game).
 
 ## Downloads
 
 The [latest release](https://github.com/ericfox5/division-3-football-mod/releases/latest) has:
 
-- **D3.exe**: the installer. It downloads the game data itself: about 11.1 GB for a new install (12.3 GB from an
-  unmodded game), about 136 MB to update 3.0.0. The data files are in a separate `data-` release; you do not need to
+- **D3.exe**: the installer. It downloads the game data itself: about 11.8 GB for a new install (13.0 GB from an
+  unmodded game), about 860 MB to update 3.0.x. The data files are in a separate `data-` release; you do not need to
   download them.
 - **SHA256SUMS**: the checksum of D3.exe.
 
@@ -61,15 +61,20 @@ The [latest release](https://github.com/ericfox5/division-3-football-mod/release
 Your NCAA Football 14 and its saves are not changed. Running D3.exe again repairs or finishes an install. The
 downloaded files are not needed to play and may be deleted afterwards.
 
+### Coming from D3 Football 3.0.x
+
+D3.exe updates a 3.0.x install to 4.0. 4.0 keeps its own dynasty and roster saves (`DIII00026-DYNA244-...` and
+`DIII00026-ROS244-...`): your 3.0 dynasties and rosters (230 teams) stay on disk as they are, but 4.0 does not show
+them. Start a new dynasty.
+
 ### Coming from D3 Football 2.0.x
 
-D3.exe updates a 2.0.x install to 3.0. 3.0 keeps its own dynasty and roster saves (`DIII00026-DYNA230-...` and
-`DIII00026-ROS230-...`): your 2.0 dynasties and rosters (192 teams) stay on disk as they are, but 3.0 does not show
-them. Start a new dynasty.
+D3.exe updates a 2.0.x install to 4.0. Your 2.0 dynasties and rosters (192 teams) stay on disk as they are, but 4.0
+does not show them. Start a new dynasty.
 
 ### Coming from D3 Football 1.0.x
 
-Dynasties and rosters from D3 Football 1.0.x (126 teams) do not work in 2.0 or 3.0. Start a new dynasty. The 1.0.2
+Dynasties and rosters from D3 Football 1.0.x (126 teams) do not work in 2.0, 3.0 or 4.0. Start a new dynasty. The 1.0.2
 installer for RPCS3 is still in the [1.0.2 release](https://github.com/ericfox5/division-3-football-mod/releases/tag/v1.0.2).
 
 ## Uninstall (RPCS3)
@@ -81,7 +86,7 @@ installer for RPCS3 is still in the [1.0.2 release](https://github.com/ericfox5/
 
 ## Real PS3 (HEN or CFW)
 
-**The PS3 version is still D3 Football 1.0.2 (126 teams).** D3 Football 2.0 and 3.0 are for RPCS3 only for now. Use the files
+**The PS3 version is still D3 Football 1.0.2 (126 teams).** D3 Football 2.0, 3.0 and 4.0 are for RPCS3 only for now. Use the files
 from the [1.0.2 release](https://github.com/ericfox5/division-3-football-mod/releases/tag/v1.0.2) for a PS3.
 
 **D3-Football-PS3-Installer.exe** makes D3 Football for a real PS3 from your own game files. It uses
@@ -127,7 +132,7 @@ Uninstall on the PS3: delete `/dev_hdd0/GAMES/DIII00026-[D3 Football]` and `/dev
 
 ## Known limits
 
-- D3 Football 3.0 is for RPCS3 only for now. The real-PS3 installer is still 1.0.2 with 126 teams; it has been tested
+- D3 Football 4.0 is for RPCS3 only for now. The real-PS3 installer is still 1.0.2 with 126 teams; it has been tested
   on one PS3 with HEN.
 - The ESPN "Heisman Winner" page keeps its old name and picture.
 - The playoff first-round games still show an original bowl logo.
@@ -142,7 +147,7 @@ Uninstall on the PS3: delete `/dev_hdd0/GAMES/DIII00026-[D3 Football]` and `/dev
 
 ## Build from source
 
-The source in this repository builds the 1.0.x installers. The source of the 2.0 and 3.0 installer is not here yet.
+The source in this repository builds the 1.0.x installers. The source of the 2.0, 3.0 and 4.0 installer is not here yet.
 
 You need Node 24 and npm. The payload is built from other tools' outputs and your own game files, so a build only
 works on a machine that has them.
@@ -163,7 +168,7 @@ that are not in this repository: the stock 1.02 program and the PS3 signing, sav
 ## Credits
 
 - D3 Football is made by Eric Fox and builds on the [FCS mod](https://fcs-mod.online) project.
-- Game engine (2.0 and 3.0): 14Forever by Fang, used and shared with his permission. 14Forever is built on College Football
+- Game engine (2.0, 3.0 and 4.0): 14Forever by Fang, used and shared with his permission. 14Forever is built on College Football
   Revamped.
 - The download for an unmodded game carries uniform, stadium and video work from College Football Revamped (V21);
   all credit for that work goes to the CFBR team.
