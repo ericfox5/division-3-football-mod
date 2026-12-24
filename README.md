@@ -3,8 +3,9 @@
 Turns your own copy of **NCAA Football 14 for PS3** into **D3 Football**, a separate game with Division III college
 football. Your NCAA Football 14 install and its saves are not changed.
 
-**D3 Football 4.0** (244 teams, for RPCS3) is the current version. On a real PS3 with HEN or CFW, use
-[D3 Football 1.0.2](#real-ps3-hen-or-cfw) (126 teams).
+**D3 Football 5.0** (244 teams, for RPCS3) is the current version. New in 5.0: [Road to Glory](#road-to-glory), a
+career mode from high school to college, with a Transfer Portal to our other mods. On a real PS3 with HEN or CFW,
+use [D3 Football 1.0.2](#real-ps3-hen-or-cfw) (126 teams).
 
 ![Gameplay](docs/img/screens/01.png)
 
@@ -20,7 +21,11 @@ football. Your NCAA Football 14 install and its saves are not changed.
 - **Uniforms and home fields** for every team, in small-school stadiums.
 - **Dynasty:** the D3 conferences, the polls, ten conference title games and the D3 playoffs ("NCAA D3 First Round",
   "NCAA D3 Playoffs" and a title game at Salem Football Stadium).
-- **The Gagliardi Trophy** instead of the Heisman in the end-of-season popup and coach goals.
+- **Road to Glory** (new in 5.0): create a player at any position, play a high school season, sign with a D3 school
+  and play his career season after season. Move him to another school, or to one of our other mods, through the
+  **Transfer Portal**. See [Road to Glory](#road-to-glory).
+- **The Gagliardi Trophy** instead of the Heisman in the end-of-season popup and coach goals, and a "Gagliardi
+  Watch" on the ESPN tab, in the news and on the news ticker.
 - **Create-A-Player** in Team Management, with every D3 school and any jersey number from 0 to 99.
 - **Menus:** D3 conference logos, title, credits and loading screens, menu art and the game's icon in RPCS3.
 - **Its own game:** D3 Football has its own title id (DIII00026) and its own saves. It can be installed next to
@@ -34,16 +39,16 @@ football. Your NCAA Football 14 install and its saves are not changed.
 - The game can be unmodded or have College Football Revamped, 14Forever, the FCS mod or another mod on it. The
   installer reads only the parts of the game that mods leave alone and does not change your game. If it stops and
   says a game file is missing or changed, please open an issue.
-- About 12 GB of free disk space for the game, plus about 12 GB for the data the installer downloads (about 13 GB
+- About 13 GB of free disk space for the game, plus about 14 GB for the data the installer downloads (about 15 GB
   from an unmodded game).
 
 ## Downloads
 
 The [latest release](https://github.com/ericfox5/division-3-football-mod/releases/latest) has:
 
-- **D3.exe**: the installer. It downloads the game data itself: about 11.9 GB for a new install (13.2 GB from an
-  unmodded game), about 2 MB to update 4.0.2, about 116 MB from 4.0.1, about 129 MB from 4.0.0 and
-  about 990 MB from 3.0.x. The data files are in a separate `data-` release; you do not need to download them.
+- **D3.exe**: the installer. It downloads the game data itself: about 13.8 GB for a new install (15.1 GB from an
+  unmodded game), about 980 MB to update 4.0.3 or 4.0.2, about 1.1 GB from 4.0.0 or 4.0.1 and about 2.0 GB from
+  3.0.x. The data files are in a separate `data-` release; you do not need to download them.
 - **SHA256SUMS**: the checksum of D3.exe.
 
 ## Install (RPCS3)
@@ -61,21 +66,75 @@ The [latest release](https://github.com/ericfox5/division-3-football-mod/release
 Your NCAA Football 14 and its saves are not changed. Running D3.exe again repairs or finishes an install. The
 downloaded files are not needed to play and may be deleted afterwards.
 
+### Coming from D3 Football 4.0.x
+
+Run the new D3.exe: it downloads only what changed. Your 4.0 dynasties keep working in 5.0 and keep their save names,
+and so do your roster files. If you edited the roster file that came with D3 Football, the update leaves your file as
+it is.
+
 ### Coming from D3 Football 3.0.x
 
-D3.exe updates a 3.0.x install to 4.0. 4.0 keeps its own dynasty and roster saves (`DIII00026-DYNA244-...` and
-`DIII00026-ROS244-...`): your 3.0 dynasties and rosters (230 teams) stay on disk as they are, but 4.0 does not show
-them. Start a new dynasty.
+D3.exe updates a 3.0.x install to 5.0. 4.0 and 5.0 keep their own dynasty and roster saves (`DIII00026-DYNA244-...`
+and `DIII00026-ROS244-...`): your 3.0 dynasties and rosters (230 teams) stay on disk as they are, but 5.0 does not
+show them. Start a new dynasty.
 
 ### Coming from D3 Football 2.0.x
 
-D3.exe updates a 2.0.x install to 4.0. Your 2.0 dynasties and rosters (192 teams) stay on disk as they are, but 4.0
+D3.exe updates a 2.0.x install to 5.0. Your 2.0 dynasties and rosters (192 teams) stay on disk as they are, but 5.0
 does not show them. Start a new dynasty.
 
 ### Coming from D3 Football 1.0.x
 
-Dynasties and rosters from D3 Football 1.0.x (126 teams) do not work in 2.0, 3.0 or 4.0. Start a new dynasty. The 1.0.2
+Dynasties and rosters from D3 Football 1.0.x (126 teams) do not work in 2.0 or later. Start a new dynasty. The 1.0.2
 installer for RPCS3 is still in the [1.0.2 release](https://github.com/ericfox5/division-3-football-mod/releases/tag/v1.0.2).
+
+## Road to Glory
+
+Road to Glory is the third tile on the main menu, next to Play Now and Dynasty.
+
+![Road to Glory on the main menu](docs/img/rtg/01-menu.jpg)
+
+| | |
+|---|---|
+| ![Create a player and pick your high school](docs/img/rtg/02-create-player.jpg) | ![A high school game](docs/img/rtg/03-high-school.jpg) |
+| ![Signing Day offers](docs/img/rtg/04-signing-day.jpg) | ![Playing as a kicker](docs/img/rtg/05-kicker.jpg) |
+| ![Transfer Portal: Choose Your New School](docs/img/rtg/07-new-school.jpg) | ![Gagliardi Watch on the ESPN tab](docs/img/rtg/09-gagliardi-watch.jpg) |
+
+**Start a career:**
+
+1. On the main menu choose **Road to Glory**, then **Create New Player**.
+2. Pick any position, kicker, punter and offensive line included. Under **Your School**, pick one of 64 made-up high
+   schools; each has its own uniform and logo, and the preview shows your player in it.
+   Kickers, punters and linemen play high school with ratings that fit the Tendency you pick here (Power, Balanced,
+   Accurate; Run Block, Balanced, Pass Block), and start college with them.
+3. Play your high school season. Good games earn recruiting points and scholarship offers.
+4. On **Signing Day**, pick one of the D3 schools that offered you a roster spot and sign.
+5. Play his college career week by week: practice, play the games and reach the goals for his position. Kickers,
+   punters and linemen get their own goals and earn Skill XP in practice too, and the camera stays close behind them
+   from the first snap.
+
+**Use Existing Player** starts a career as any player on any team's roster instead.
+
+Save with **RTG SETUP > Save Road to Glory**. Road to Glory saves (`DIII00026-RG3-...`) are separate from your
+dynasties. A career carries on into the next season; between seasons the game works through the off-season on its
+own, which takes about 10 to 15 minutes.
+
+![Year two of a career](docs/img/rtg/08-year-two.jpg)
+
+### Transfer Portal
+
+1. After your team's last regular-season game, choose **RTG SETUP > Transfer** and pick a save slot. Your player goes
+   into the transfer portal.
+2. On the main menu choose **Road to Glory > Transfer Portal**. It shows the players in the portal from D3 Football
+   and from [D2 Football](https://github.com/ericfox5/division-2-football-mod),
+   [NAIA Football](https://github.com/ericfox5/naia-football-mod), the [FCS mod](https://fcs-mod.online) and
+   [Fang's 14Forever](https://github.com/ericfox5/fangs-14forever-football), when they are installed in the same
+   RPCS3. The other mods join the portal as their Road to Glory versions come out (NAIA Football 3.0, D2 Football
+   3.0, FCS 5.0 and Fang's 14Forever 2.0).
+3. Pick a player. **Choose Your New School** shows his last season, his class for next season and the schools that
+   offer him a spot; the School row lets you pick any other school too, and the preview shows him in its uniform.
+4. Commit. His new career starts the next season at that school. His ratings are scaled by position to his new
+   division, he keeps his class (a junior becomes a senior), and he takes his place on the depth chart by rating.
 
 ## Uninstall (RPCS3)
 
@@ -86,7 +145,8 @@ installer for RPCS3 is still in the [1.0.2 release](https://github.com/ericfox5/
 
 ## Real PS3 (HEN or CFW)
 
-**The PS3 version is still D3 Football 1.0.2 (126 teams).** D3 Football 2.0, 3.0 and 4.0 are for RPCS3 only for now. Use the files
+**The PS3 version is still D3 Football 1.0.2 (126 teams).** D3 Football 2.0 and later (5.0 with Road to Glory too)
+are for RPCS3 only for now. Use the files
 from the [1.0.2 release](https://github.com/ericfox5/division-3-football-mod/releases/tag/v1.0.2) for a PS3.
 
 **D3-Football-PS3-Installer.exe** makes D3 Football for a real PS3 from your own game files. It uses
@@ -132,7 +192,7 @@ Uninstall on the PS3: delete `/dev_hdd0/GAMES/DIII00026-[D3 Football]` and `/dev
 
 ## Known limits
 
-- D3 Football 4.0 is for RPCS3 only for now. The real-PS3 installer is still 1.0.2 with 126 teams; it has been tested
+- D3 Football 5.0 is for RPCS3 only for now. The real-PS3 installer is still 1.0.2 with 126 teams; it has been tested
   on one PS3 with HEN.
 - The ESPN "Heisman Winner" page keeps its old name and picture.
 - The playoff first-round games still show an original bowl logo.
@@ -141,13 +201,17 @@ Uninstall on the PS3: delete `/dev_hdd0/GAMES/DIII00026-[D3 Football]` and `/dev
 - NIL ratings still show on player cards. (The engine's weekly NIL pass is skipped, which makes weeks advance faster.)
 - In the off-season, the step to Recruiting takes about 8 minutes. The screen keeps changing while it works; let it
   finish.
+- Road to Glory on a real PS3: the off-season between seasons takes a long time (about an hour and a half in
+  testing). The game is not frozen; let it finish.
 - In a long dynasty the game drops the oldest career stats to make room for new ones (3.0's bigger stats tables
   make this start later).
 - News and recruiting photos are still the game's own.
+- Road to Glory: in a long career, team rosters get a little smaller each season, and the high school coin toss
+  still says "College Football".
 
 ## Build from source
 
-The source in this repository builds the 1.0.x installers. The source of the 2.0, 3.0 and 4.0 installer is not here yet.
+The source in this repository builds the 1.0.x installers. The source of the 2.0 and later installers is not here yet.
 
 You need Node 24 and npm. The payload is built from other tools' outputs and your own game files, so a build only
 works on a machine that has them.
@@ -168,13 +232,23 @@ that are not in this repository: the stock 1.02 program and the PS3 signing, sav
 ## Credits
 
 - D3 Football is made by Eric Fox and builds on the [FCS mod](https://fcs-mod.online) project.
-- Game engine (2.0, 3.0 and 4.0): 14Forever by Fang, used and shared with his permission. 14Forever is built on College Football
+- Game engine (2.0 and later): 14Forever by Fang, used and shared with his permission. 14Forever is built on College Football
   Revamped.
 - The download for an unmodded game carries uniform, stadium and video work from College Football Revamped (V21);
   all credit for that work goes to the CFBR team.
 - Art from TheFloridaManCustoms, used with permission. D3 Football 1.0.x also starts its dynasty and roster data from
   the FCS mod by TheFloridaManCustoms.
-- Uniform templates by Mith, stripe template by YD, adidas WVN A1/Tiretread templates by Slab.
+- Uniform templates by Mith, stripe template by YD, adidas WVN A1/Tiretread templates by Slab (also used for the
+  Road to Glory high schools).
+- Road to Glory and Transfer Portal menu art by Eric Fox.
+- Road to Glory high school wordmarks are lettered with open-license fonts (SIL Open Font License): Graduate (Eduardo
+  Tunni), Black Ops One (James Grieshaber and Eben Sorkin), Anton and Bowlby One SC and Holtwood One SC (Vernon Adams),
+  Bungee (David Jonathan Ross), Alfa Slab One (JM Sole), Teko (Indian Type Foundry), Rye (Sorkin Type), Racing Sans
+  One (Pablo Impallari and Rodrigo Fuenzalida), Russo One (Jovanny Lemonad), Squada One (Admix Designs), Lobster and
+  Kaushan Script (Pablo Impallari), Staatliches (Brian LaRossa and Erica Carras), Saira Stencil One (Omnibus-Type)
+  and Mr Dafoe (Sudtipos). Only the finished pictures are in the game, no font files. The high school names and logos
+  are made up; the outfitter marks on their uniforms (Nike, adidas, Under Armour, New Balance, Jordan) belong to
+  their owners.
 - Title lettering: Alfa Slab One by JM Sole (SIL Open Font License).
 - Score bug nicknames: Sedgwick Ave Display by Kevin Burke and Pedro Vergani (SIL Open Font License 1.1). Only the
   finished pictures are in the game, no font files.
