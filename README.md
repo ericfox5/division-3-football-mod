@@ -3,9 +3,9 @@
 Turns your own copy of **NCAA Football 14 for PS3** into **D3 Football**, a separate game with Division III college
 football. Your NCAA Football 14 install and its saves are not changed.
 
-**D3 Football 5.0** (244 teams, for RPCS3) is the current version. New in 5.0: [Road to Glory](#road-to-glory), a
-career mode from high school to college, with a Transfer Portal to our other mods. On a real PS3 with HEN or CFW,
-use [D3 Football 1.0.2](#real-ps3-hen-or-cfw) (126 teams).
+**D3 Football 5.1** (244 teams) is the current version. One installer, D3.exe, puts it in RPCS3 or makes it for
+a [real PS3 with HEN or CFW](#real-ps3-hen-or-cfw). New in 5.1: uniforms rebuilt for 179 teams. New in 5.0:
+[Road to Glory](#road-to-glory), a career mode from high school to college, with a Transfer Portal to our other mods.
 
 ![Gameplay](docs/img/screens/01.png)
 
@@ -18,7 +18,9 @@ use [D3 Football 1.0.2](#real-ps3-hen-or-cfw) (126 teams).
 - **244 Division III teams** in 22 whole conferences plus 55 independents, with names, colors and logos. 4.0 adds
   14 programs from the UMAC, the SCAC and USA South, and Keystone, as independents.
 - **2026 rosters:** 90-man rosters and coaching staffs taken from the schools' own athletics sites.
-- **Uniforms and home fields** for every team, in small-school stadiums.
+- **Uniforms and home fields** for every team, in small-school stadiums. 5.1 rebuilds the uniforms of 179 teams
+  from 2024-2026 photos: real matte, satin and metallic helmets, number outlines and sizes, outfitter marks where each
+  brand puts them, more alternates, and helmets and pants you can pick in the uniform screen.
 - **Dynasty:** the D3 conferences, the polls, ten conference title games and the D3 playoffs ("NCAA D3 First Round",
   "NCAA D3 Playoffs" and a title game at Salem Football Stadium).
 - **Road to Glory** (new in 5.0): create a player at any position, play a high school season, sign with a D3 school
@@ -34,6 +36,8 @@ use [D3 Football 1.0.2](#real-ps3-hen-or-cfw) (126 teams).
 
 ## What you need (RPCS3)
 
+(For a real PS3, see [Real PS3 (HEN or CFW)](#real-ps3-hen-or-cfw).)
+
 - Windows 10 or 11 and [RPCS3](https://rpcs3.net) with **NCAA Football 14 (BLUS31159)** and its **1.02 update**
   installed and working.
 - The game can be unmodded or have College Football Revamped, 14Forever, the FCS mod or another mod on it. The
@@ -46,8 +50,8 @@ use [D3 Football 1.0.2](#real-ps3-hen-or-cfw) (126 teams).
 
 The [latest release](https://github.com/ericfox5/division-3-football-mod/releases/latest) has:
 
-- **D3.exe**: the installer. It downloads the game data itself: about 13.8 GB for a new install (15.1 GB from an
-  unmodded game), about 980 MB to update 4.0.3 or 4.0.2, about 1.1 GB from 4.0.0 or 4.0.1 and about 2.0 GB from
+- **D3.exe**: the installer, for RPCS3 and for a real PS3. It downloads the game data itself: about 15.3 GB for a new
+  install (16.6 GB from an unmodded game), about 0.8 GB to update 5.0, about 2.5-2.6 GB from 4.0.x and about 3.5 GB from
   3.0.x. The data files are in a separate `data-` release; you do not need to download them.
 - **SHA256SUMS**: the checksum of D3.exe.
 
@@ -56,7 +60,7 @@ The [latest release](https://github.com/ericfox5/division-3-football-mod/release
 1. Download **D3.exe** from the
    [latest release](https://github.com/ericfox5/division-3-football-mod/releases/latest).
 2. Close RPCS3.
-3. Double-click **D3.exe** and press **Next**. If Windows says "Windows protected your PC", click **More info**, then
+3. Double-click **D3.exe**, choose **RPCS3 on this PC** and press **Next**. If Windows says "Windows protected your PC", click **More info**, then
    **Run anyway**.
 4. Choose your RPCS3 folder with **Browse...** if the installer did not find it.
 5. Press **Install**. It downloads the game data, checks your files and builds the game. This takes several
@@ -66,21 +70,27 @@ The [latest release](https://github.com/ericfox5/division-3-football-mod/release
 Your NCAA Football 14 and its saves are not changed. Running D3.exe again repairs or finishes an install. The
 downloaded files are not needed to play and may be deleted afterwards.
 
+### Coming from D3 Football 5.0
+
+Run the new D3.exe: it downloads about 0.8 GB and builds the new uniform patch from the one 5.0 installed. Your 5.0
+dynasties and Road to Glory careers keep working and keep their save names. Dynasties and careers started before 5.1
+keep the old team names in their menus (Salisbury "Seagulls", Crown "CROWN"); new ones get the fixes.
+
 ### Coming from D3 Football 4.0.x
 
-Run the new D3.exe: it downloads only what changed. Your 4.0 dynasties keep working in 5.0 and keep their save names,
+Run the new D3.exe: it downloads only what changed. Your 4.0 dynasties keep working in 5.1 and keep their save names,
 and so do your roster files. If you edited the roster file that came with D3 Football, the update leaves your file as
 it is.
 
 ### Coming from D3 Football 3.0.x
 
-D3.exe updates a 3.0.x install to 5.0. 4.0 and 5.0 keep their own dynasty and roster saves (`DIII00026-DYNA244-...`
-and `DIII00026-ROS244-...`): your 3.0 dynasties and rosters (230 teams) stay on disk as they are, but 5.0 does not
+D3.exe updates a 3.0.x install to 5.1. 4.0 and later keep their own dynasty and roster saves (`DIII00026-DYNA244-...`
+and `DIII00026-ROS244-...`): your 3.0 dynasties and rosters (230 teams) stay on disk as they are, but 5.1 does not
 show them. Start a new dynasty.
 
 ### Coming from D3 Football 2.0.x
 
-D3.exe updates a 2.0.x install to 5.0. Your 2.0 dynasties and rosters (192 teams) stay on disk as they are, but 5.0
+D3.exe updates a 2.0.x install to 5.1. Your 2.0 dynasties and rosters (192 teams) stay on disk as they are, but 5.1
 does not show them. Start a new dynasty.
 
 ### Coming from D3 Football 1.0.x
@@ -145,55 +155,39 @@ own, which takes about 10 to 15 minutes.
 
 ## Real PS3 (HEN or CFW)
 
-**The PS3 version is still D3 Football 1.0.2 (126 teams).** D3 Football 2.0 and later (5.0 with Road to Glory too)
-are for RPCS3 only for now. Use the files
-from the [1.0.2 release](https://github.com/ericfox5/division-3-football-mod/releases/tag/v1.0.2) for a PS3.
-
-**D3-Football-PS3-Installer.exe** makes D3 Football for a real PS3 from your own game files. It uses
-**D3-Football-data.zip** from the same release. Your NCAA Football 14 on the PS3 and its saves are not changed.
+D3.exe also makes D3 Football 5.1 for a real PS3. Choose **A real PS3 (HEN or CFW)** on its first page. It uses the
+same data as the RPCS3 install and also updates an earlier PS3 install.
 
 What you need:
 
-- A PS3 with **HEN or custom firmware (CFW)** and **webMAN MOD** (it lists and starts the games in
-  `/dev_hdd0/GAMES` and has the FTP server the installer uses).
-- Your **NCAA Football 14 game folder**: the folder that holds `PS3_DISC.SFB` and `PS3_GAME`, copied to your PC
-  (for example your game's folder in `/dev_hdd0/GAMES` on the PS3, or the game folder RPCS3 uses). Unmodded or
-  modded, as for RPCS3.
-- Your **1.02 update program**, unmodified: `/dev_hdd0/game/BLUS31159/USRDIR/EBOOT.BIN` on the PS3. If you used
-  the FCS mod PS3 patcher, take `EBOOT.BIN.original` from the same folder. If NCAA Football 14 is in RPCS3 on this
-  PC, the installer finds the game folder and the update there.
-- About 8 GB of free disk space on the PC.
+- A PS3 with **HEN or custom firmware (CFW)** and **webMAN MOD** or **multiMAN**.
+- Your own **NCAA Football 14 game folder**: the one with `PS3_DISC.SFB` and `PS3_GAME`, copied from your PS3, the
+  folder RPCS3 uses, or an ISO you have opened. Unmodded or modded, as for RPCS3.
+- The **update 01.02 EBOOT.BIN** from your PS3, unmodified: `/dev_hdd0/game/BLUS31159/USRDIR/EBOOT.BIN` (copy it with
+  webMAN's FTP or multiMAN). If NCAA Football 14 is in RPCS3 on this PC, the installer can take both from there.
+- About 12 GB free on the PS3, and as much on this PC for the folder.
 
 Install:
 
-1. Download **D3-Football-PS3-Installer.exe** and **D3-Football-data.zip** from the
-   [1.0.2 release](https://github.com/ericfox5/division-3-football-mod/releases/tag/v1.0.2) and put them in the same
-   folder. Do not unzip the zip. Copy `EBOOT.BIN` from the PS3 into that folder too (or the installer asks for it).
-2. Double-click **D3-Football-PS3-Installer.exe** and choose **1** (build). Choose your game folder when it asks.
-   It makes a `D3 Football PS3` folder next to the exe. This takes a few minutes.
-3. When it asks, type your PS3's IP address (XMB > Settings > Network Settings > Settings and Connection Status
-   List). Leave the PS3 on the XMB with no game mounted while it sends. It sends the game to
-   `/dev_hdd0/GAMES/DIII00026-[D3 Football]` over FTP. Over Wi-Fi this takes about an hour; a network cable is faster. If it stops, run the exe again and choose **2**: it goes on where it stopped.
-   To copy it yourself instead, copy `D3 Football PS3\dev_hdd0\GAMES\DIII00026-[D3 Football]` to
-   `/dev_hdd0/GAMES/` with any FTP program or file manager.
-4. On the PS3, start **D3 Football** once. Wait for the main menu, then quit to the XMB. The first start makes the
-   game's data folder, `/dev_hdd0/game/DIIIDATA2`.
-5. Run the exe again and choose **3** to send the uniforms. (By hand: copy the `D3_DLC_...` folders from
-   `D3 Football PS3\dev_hdd0\game\DIIIDATA2\USRDIR\DLC` to `/dev_hdd0/game/DIIIDATA2/USRDIR/DLC/`.)
-6. Roster: in D3 Football, save a roster (any name) and quit to the XMB. Run the exe, choose **4** and type the
-   PS3's IP address. It puts the 90-man D3 roster into that save. (Without FTP: copy the save to a USB stick with
-   XMB > Game > Saved Data Utility > Triangle > Copy, drag the save folder into the installer, then copy it back
-   to the PS3.) In the game: Rosters > Load your roster, then start a dynasty from it.
+1. Run **D3.exe**, choose **A real PS3 (HEN or CFW)**, and pick your game folder and the EBOOT.BIN.
+2. The installer makes a folder on your PC (by default `D3 Football for PS3` on your Desktop) with the game folder and
+   the game data. `WHAT-NEXT.txt` in it says how to copy them to the PS3: by FTP, or on a USB drive (FAT32 is fine for
+   D3). You can also type the PS3's IP address instead, and the installer sends the files over your network
+   (leave the PS3 on the XMB with no game running).
+3. Copy the game folder to `/dev_hdd0/GAMES/` and start **D3 Football** once (the game makes its own game-data
+   folder), quit to the XMB, then copy the game data.
 
-D3 Football keeps its own saves (`DIII00026-...`), apart from NCAA Football 14's.
+D3 Football on the PS3 is its own game with its own saves (`DIII00026-...`). Your NCAA Football 14 and its saves are
+not changed. Uninstall on the PS3: delete `/dev_hdd0/GAMES/DIII00026-[D3 Football]` and its game-data folder; delete
+the `DIII00026-...` saves in the Saved Data Utility if you want them gone too.
 
-Uninstall on the PS3: delete `/dev_hdd0/GAMES/DIII00026-[D3 Football]` and `/dev_hdd0/game/DIIIDATA2`. Delete the
-`DIII00026-...` saves in the Saved Data Utility if you want them gone too.
+The old 1.0.2 PS3 installer (126 teams) is still in the
+[1.0.2 release](https://github.com/ericfox5/division-3-football-mod/releases/tag/v1.0.2).
 
 ## Known limits
 
-- D3 Football 5.0 is for RPCS3 only for now. The real-PS3 installer is still 1.0.2 with 126 teams; it has been tested
-  on one PS3 with HEN.
+- The real-PS3 option is new in 5.1. The files it makes match the D3 build that runs on one PS3 with HEN, but the
+  installer itself has not yet been run against a PS3.
 - The ESPN "Heisman Winner" page keeps its old name and picture.
 - The playoff first-round games still show an original bowl logo.
 - Yankee Stadium, Arrowhead Stadium and a few other original stadiums are still in the Play Now stadium list.
