@@ -3,9 +3,10 @@
 Turns your own copy of **NCAA Football 14 for PS3** into **D3 Football**, a separate game with Division III college
 football. Your NCAA Football 14 install and its saves are not changed.
 
-**D3 Football 5.2** (244 teams) is the current version. One installer, D3.exe, puts it in RPCS3 or makes it for
-a [real PS3 with HEN or CFW](#real-ps3-hen-or-cfw). New in 5.2: Road to Glory TRANSFER no longer freezes the game. New
-in 5.1: uniforms rebuilt for 179 teams. New in 5.0:
+**D3 Football 5.3** (244 teams) is the current version. One installer, D3.exe, puts it in RPCS3 or makes it for
+a [real PS3 with HEN or CFW](#real-ps3-hen-or-cfw). New in 5.3: Road to Glory players can transfer out of D3 Football to
+the other mods. New in 5.2: Road to Glory TRANSFER no longer freezes the game. New in 5.1: uniforms rebuilt for 179
+teams. New in 5.0:
 [Road to Glory](#road-to-glory), a career mode from high school to college, with a Transfer Portal to our other mods.
 
 ![Gameplay](docs/img/screens/01.png)
@@ -469,8 +470,8 @@ in 5.1: uniforms rebuilt for 179 teams. New in 5.0:
 The [latest release](https://github.com/ericfox5/division-3-football-mod/releases/latest) has:
 
 - **D3.exe**: the installer, for RPCS3 and for a real PS3. It downloads the game data itself: about 15.4 GB for a new
-  install (16.7 GB from an unmodded game), about 31 MB to update 5.1, about 0.83 GB from 5.0, about 2.5-2.7 GB from
-  4.0.x and about 3.6 GB from 3.0.x. The data files are in a separate `data-` release; you do not need to download
+  install (16.7 GB from an unmodded game), about 31 MB to update 5.2 or 5.1, about 0.86 GB from 5.0, about 2.6-2.7 GB
+  from 4.0.x and about 3.6 GB from 3.0.x. The data files are in a separate `data-` release; you do not need to download
   them.
 - **SHA256SUMS**: the checksum of D3.exe.
 
@@ -489,32 +490,37 @@ The [latest release](https://github.com/ericfox5/division-3-football-mod/release
 Your NCAA Football 14 and its saves are not changed. Running D3.exe again repairs or finishes an install. The
 downloaded files are not needed to play and may be deleted afterwards.
 
+### Coming from D3 Football 5.2
+
+Run the new D3.exe: it downloads about 31 MB, the program that lets Road to Glory players transfer out of D3 Football.
+Your 5.2 dynasties and Road to Glory careers keep working and keep their save names.
+
 ### Coming from D3 Football 5.1
 
-Run the new D3.exe: it downloads about 31 MB, the program with the Road to Glory TRANSFER fix. Your 5.1 dynasties and
-Road to Glory careers keep working and keep their save names.
+Run the new D3.exe: it downloads about 31 MB, the new program. Your 5.1 dynasties and Road to Glory careers keep working
+and keep their save names.
 
 ### Coming from D3 Football 5.0
 
-Run the new D3.exe: it downloads about 0.83 GB and builds the new uniform patch from the one 5.0 installed. Your 5.0
+Run the new D3.exe: it downloads about 0.86 GB and builds the new uniform patch from the one 5.0 installed. Your 5.0
 dynasties and Road to Glory careers keep working and keep their save names. Dynasties and careers started before 5.1
 keep the old team names in their menus (Salisbury "Seagulls", Crown "CROWN"); new ones get the fixes.
 
 ### Coming from D3 Football 4.0.x
 
-Run the new D3.exe: it downloads only what changed. Your 4.0 dynasties keep working in 5.2 and keep their save names,
+Run the new D3.exe: it downloads only what changed. Your 4.0 dynasties keep working in 5.3 and keep their save names,
 and so do your roster files. If you edited the roster file that came with D3 Football, the update leaves your file as
 it is.
 
 ### Coming from D3 Football 3.0.x
 
-D3.exe updates a 3.0.x install to 5.2. 4.0 and later keep their own dynasty and roster saves (`DIII00026-DYNA244-...`
-and `DIII00026-ROS244-...`): your 3.0 dynasties and rosters (230 teams) stay on disk as they are, but 5.2 does not
+D3.exe updates a 3.0.x install to 5.3. 4.0 and later keep their own dynasty and roster saves (`DIII00026-DYNA244-...`
+and `DIII00026-ROS244-...`): your 3.0 dynasties and rosters (230 teams) stay on disk as they are, but 5.3 does not
 show them. Start a new dynasty.
 
 ### Coming from D3 Football 2.0.x
 
-D3.exe updates a 2.0.x install to 5.2. Your 2.0 dynasties and rosters (192 teams) stay on disk as they are, but 5.2
+D3.exe updates a 2.0.x install to 5.3. Your 2.0 dynasties and rosters (192 teams) stay on disk as they are, but 5.3
 does not show them. Start a new dynasty.
 
 ### Coming from D3 Football 1.0.x
@@ -570,9 +576,6 @@ own, which takes about 10 to 15 minutes.
 4. Commit. His new career starts the next season at that school. His ratings are scaled by position to his new
    division, he keeps his class (a junior becomes a senior), and he takes his place on the depth chart by rating.
 
-Known limit: D3 careers are too large to send to the Transfer Portal, so transfers out of D3 Football don't work yet;
-players from the other mods can still transfer in.
-
 ## Uninstall (RPCS3)
 
 1. Delete the `D3 Football` game folder (the installer shows where it is).
@@ -582,7 +585,7 @@ players from the other mods can still transfer in.
 
 ## Real PS3 (HEN or CFW)
 
-D3.exe also makes D3 Football 5.2 for a real PS3. Choose **A real PS3 (HEN or CFW)** on its first page. It uses the
+D3.exe also makes D3 Football 5.3 for a real PS3. Choose **A real PS3 (HEN or CFW)** on its first page. It uses the
 same data as the RPCS3 install and also updates an earlier PS3 install.
 
 What you need:
