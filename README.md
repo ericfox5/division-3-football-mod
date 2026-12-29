@@ -3,11 +3,12 @@
 Turns your own copy of **NCAA Football 14 for PS3** into **D3 Football**, a separate game with Division III college
 football. Your NCAA Football 14 install and its saves are not changed.
 
-**D3 Football 5.3** (244 teams) is the current version. One installer, D3.exe, puts it in RPCS3 or makes it for
-a [real PS3 with HEN or CFW](#real-ps3-hen-or-cfw). New in 5.3: Road to Glory players can transfer out of D3 Football to
-the other mods. New in 5.2: Road to Glory TRANSFER no longer freezes the game. New in 5.1: uniforms rebuilt for 179
-teams. New in 5.0:
-[Road to Glory](#road-to-glory), a career mode from high school to college, with a Transfer Portal to our other mods.
+**D3 Football 5.4** (244 teams) is the current version. One installer, D3.exe, puts it in RPCS3 or makes it for a
+[real PS3 with HEN or CFW](#real-ps3-hen-or-cfw). New in 5.4: the real-PS3 install finds a good copy of Sony's 1.02
+update file itself (or reads it from your PS3) and says plainly when a file can't be used; no game data changed. New
+in 5.3: Road to Glory players can transfer out of D3 Football to the other mods. New in 5.2: Road to Glory TRANSFER no
+longer freezes the game. New in 5.1: uniforms rebuilt for 179 teams. New in 5.0: [Road to Glory](#road-to-glory), a
+career mode from high school to college, with a Transfer Portal to our other mods.
 
 ![Gameplay](docs/img/screens/01.png)
 
@@ -470,9 +471,9 @@ teams. New in 5.0:
 The [latest release](https://github.com/ericfox5/division-3-football-mod/releases/latest) has:
 
 - **D3.exe**: the installer, for RPCS3 and for a real PS3. It downloads the game data itself: about 15.4 GB for a new
-  install (16.7 GB from an unmodded game), about 31 MB to update 5.2 or 5.1, about 0.86 GB from 5.0, about 2.6-2.7 GB
-  from 4.0.x and about 3.6 GB from 3.0.x. The data files are in a separate `data-` release; you do not need to download
-  them.
+  install (16.7 GB from an unmodded game), nothing from 5.3 (it is up to date already), about 31 MB to update 5.2 or
+  5.1, about 0.86 GB from 5.0, about 2.6-2.7 GB from 4.0.x and about 3.6 GB from 3.0.x. The data files are in a
+  separate `data-` release; you do not need to download them.
 - **SHA256SUMS**: the checksum of D3.exe.
 
 ## Install (RPCS3)
@@ -508,19 +509,19 @@ keep the old team names in their menus (Salisbury "Seagulls", Crown "CROWN"); ne
 
 ### Coming from D3 Football 4.0.x
 
-Run the new D3.exe: it downloads only what changed. Your 4.0 dynasties keep working in 5.3 and keep their save names,
+Run the new D3.exe: it downloads only what changed. Your 4.0 dynasties keep working in 5.4 and keep their save names,
 and so do your roster files. If you edited the roster file that came with D3 Football, the update leaves your file as
 it is.
 
 ### Coming from D3 Football 3.0.x
 
-D3.exe updates a 3.0.x install to 5.3. 4.0 and later keep their own dynasty and roster saves (`DIII00026-DYNA244-...`
-and `DIII00026-ROS244-...`): your 3.0 dynasties and rosters (230 teams) stay on disk as they are, but 5.3 does not
+D3.exe updates a 3.0.x install to 5.4. 4.0 and later keep their own dynasty and roster saves (`DIII00026-DYNA244-...`
+and `DIII00026-ROS244-...`): your 3.0 dynasties and rosters (230 teams) stay on disk as they are, but 5.4 does not
 show them. Start a new dynasty.
 
 ### Coming from D3 Football 2.0.x
 
-D3.exe updates a 2.0.x install to 5.3. Your 2.0 dynasties and rosters (192 teams) stay on disk as they are, but 5.3
+D3.exe updates a 2.0.x install to 5.4. Your 2.0 dynasties and rosters (192 teams) stay on disk as they are, but 5.4
 does not show them. Start a new dynasty.
 
 ### Coming from D3 Football 1.0.x
@@ -585,7 +586,7 @@ own, which takes about 10 to 15 minutes.
 
 ## Real PS3 (HEN or CFW)
 
-D3.exe also makes D3 Football 5.3 for a real PS3. Choose **A real PS3 (HEN or CFW)** on its first page. It uses the
+D3.exe also makes D3 Football 5.4 for a real PS3. Choose **A real PS3 (HEN or CFW)** on its first page. It uses the
 same data as the RPCS3 install and also updates an earlier PS3 install.
 
 What you need:
