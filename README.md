@@ -3,12 +3,14 @@
 Turns your own copy of **NCAA Football 14 for PS3** into **D3 Football**, a separate game with Division III college
 football. Your NCAA Football 14 install and its saves are not changed.
 
-**D3 Football 5.5** (244 teams) is the current version. One installer, D3.exe, puts it in RPCS3 or makes it for a
-[real PS3 with HEN or CFW](#real-ps3-hen-or-cfw). New in 5.4: the real-PS3 install finds a good copy of Sony's 1.02
-update file itself (or reads it from your PS3) and says plainly when a file can't be used; no game data changed. New
-in 5.3: Road to Glory players can transfer out of D3 Football to the other mods. New in 5.2: Road to Glory TRANSFER no
-longer freezes the game. New in 5.1: uniforms rebuilt for 179 teams. New in 5.0: [Road to Glory](#road-to-glory), a
-career mode from high school to college, with a Transfer Portal to our other mods.
+**D3 Football 5.6** (244 teams) is the current version. One installer, D3.exe, puts it in RPCS3 or makes it for a
+[real PS3 with HEN or CFW](#real-ps3-hen-or-cfw). New in 5.6: the 64 high schools in Road to Glory are real ones,
+William Paterson has new 2026 uniforms and a new field, the uniforms of 51 more teams were corrected from photos, and
+a crash when going in and out of Play Now several times is fixed. New in 5.4: the real-PS3 install finds a good copy
+of Sony's 1.02 update file itself (or reads it from your PS3) and says plainly when a file can't be used; no game data
+changed. New in 5.3: Road to Glory players can transfer out of D3 Football to the other mods. New in 5.2: Road to
+Glory TRANSFER no longer freezes the game. New in 5.1: uniforms rebuilt for 179 teams. New in 5.0: [Road to
+Glory](#road-to-glory), a career mode from high school to college, with a Transfer Portal to our other mods.
 
 ![Gameplay](docs/img/screens/01.png)
 
@@ -463,17 +465,17 @@ career mode from high school to college, with a Transfer Portal to our other mod
 - The game can be unmodded or have College Football Revamped, 14Forever, the FCS mod or another mod on it. The
   installer reads only the parts of the game that mods leave alone and does not change your game. If it stops and
   says a game file is missing or changed, please open an issue.
-- About 13 GB of free disk space for the game, plus about 15 GB for the data the installer downloads (about 17 GB
+- About 13 GB of free disk space for the game, plus about 17 GB for the data the installer downloads (about 18 GB
   from an unmodded game).
 
 ## Downloads
 
 The [latest release](https://github.com/ericfox5/division-3-football-mod/releases/latest) has:
 
-- **D3.exe**: the installer, for RPCS3 and for a real PS3. It downloads the game data itself: about 15.4 GB for a new
-  install (16.7 GB from an unmodded game), about 31 MB to update 5.4, 5.3, 5.2 or 5.1, about 0.89 GB from 5.0, about
-  2.6-2.7 GB from 4.0.x and about 3.6 GB from 3.0.x. The data files are in a
-  separate `data-` release; you do not need to download them.
+- **D3.exe**: the installer, for RPCS3 and for a real PS3. It downloads the game data itself: about 16.5 GB for a new
+  install (17.8 GB from an unmodded game), about 394 MB to update 5.5, 5.4, 5.3, 5.2 or 5.1, about 2.0 GB from 5.0,
+  about 3.7-3.8 GB from 4.0.x and about 4.7 GB from 3.0.x. The data files are in a separate `data-` release; you do
+  not need to download them.
 - **SHA256SUMS**: the checksum of D3.exe.
 
 ## Install (RPCS3)
@@ -491,37 +493,33 @@ The [latest release](https://github.com/ericfox5/division-3-football-mod/release
 Your NCAA Football 14 and its saves are not changed. Running D3.exe again repairs or finishes an install. The
 downloaded files are not needed to play and may be deleted afterwards.
 
-### Coming from D3 Football 5.2
+### Coming from D3 Football 5.1 to 5.5
 
-Run the new D3.exe: it downloads about 31 MB, the program that lets Road to Glory players transfer out of D3 Football.
-Your 5.2 dynasties and Road to Glory careers keep working and keep their save names.
-
-### Coming from D3 Football 5.1
-
-Run the new D3.exe: it downloads about 31 MB, the new program. Your 5.1 dynasties and Road to Glory careers keep working
-and keep their save names.
+Run the new D3.exe: it downloads about 394 MB and builds the new uniform patch from the one your version installed.
+Your dynasties and Road to Glory careers keep working and keep their save names. A career that is still in its high
+school season keeps its old school names, but wears the uniforms and logos of the real schools.
 
 ### Coming from D3 Football 5.0
 
-Run the new D3.exe: it downloads about 0.89 GB and builds the new uniform patch from the one 5.0 installed. Your 5.0
+Run the new D3.exe: it downloads about 2.0 GB and builds the new uniform patch from the one 5.0 installed. Your 5.0
 dynasties and Road to Glory careers keep working and keep their save names. Dynasties and careers started before 5.1
 keep the old team names in their menus (Salisbury "Seagulls", Crown "CROWN"); new ones get the fixes.
 
 ### Coming from D3 Football 4.0.x
 
-Run the new D3.exe: it downloads only what changed. Your 4.0 dynasties keep working in 5.5 and keep their save names,
+Run the new D3.exe: it downloads only what changed. Your 4.0 dynasties keep working in 5.6 and keep their save names,
 and so do your roster files. If you edited the roster file that came with D3 Football, the update leaves your file as
 it is.
 
 ### Coming from D3 Football 3.0.x
 
-D3.exe updates a 3.0.x install to 5.5. 4.0 and later keep their own dynasty and roster saves (`DIII00026-DYNA244-...`
-and `DIII00026-ROS244-...`): your 3.0 dynasties and rosters (230 teams) stay on disk as they are, but 5.5 does not
+D3.exe updates a 3.0.x install to 5.6. 4.0 and later keep their own dynasty and roster saves (`DIII00026-DYNA244-...`
+and `DIII00026-ROS244-...`): your 3.0 dynasties and rosters (230 teams) stay on disk as they are, but 5.6 does not
 show them. Start a new dynasty.
 
 ### Coming from D3 Football 2.0.x
 
-D3.exe updates a 2.0.x install to 5.5. Your 2.0 dynasties and rosters (192 teams) stay on disk as they are, but 5.5
+D3.exe updates a 2.0.x install to 5.6. Your 2.0 dynasties and rosters (192 teams) stay on disk as they are, but 5.6
 does not show them. Start a new dynasty.
 
 ### Coming from D3 Football 1.0.x
@@ -544,8 +542,9 @@ Road to Glory is the third tile on the main menu, next to Play Now and Dynasty.
 **Start a career:**
 
 1. On the main menu choose **Road to Glory**, then **Create New Player**.
-2. Pick any position, kicker, punter and offensive line included. Under **Your School**, pick one of 64 made-up high
-   schools; each has its own uniform and logo, and the preview shows your player in it.
+2. Pick any position, kicker, punter and offensive line included. Under **Your School**, pick one of 64 real high
+   school programs ([list](#road-to-glory-high-schools)); each has its own uniforms and logo, and the preview shows
+   your player in them. The players are made up. Your opponents come from your school's region.
    Kickers, punters and linemen play high school with ratings that fit the Tendency you pick here (Power, Balanced,
    Accurate; Run Block, Balanced, Pass Block), and start college with them.
 3. Play your high school season. Good games earn recruiting points and scholarship offers.
@@ -561,6 +560,43 @@ dynasties. A career carries on into the next season; between seasons the game wo
 own, which takes about 10 to 15 minutes.
 
 ![Year two of a career](docs/img/rtg/08-year-two.jpg)
+
+### Road to Glory high schools
+
+64 real schools, 16 per region. The menus use the short names in brackets where they differ.
+
+- **Northeast:** Bergen Catholic High School Crusaders, Oradell, NJ; Bishop Hendricken High School Hawks, Warwick, RI
+  [Hendricken]; Central Catholic High School Vikings, Pittsburgh, PA; DeMatha Catholic High School Stags, Hyattsville,
+  MD; Don Bosco Preparatory High School Ironmen, Ramsey, NJ; Imhotep Institute Charter High School Panthers,
+  Philadelphia, PA; Iona Preparatory School Gaels, New Rochelle, NY; Middletown High School Cavaliers, Middletown, DE;
+  Saint Frances Academy Panthers, Baltimore, MD [St. Frances]; Saint Joseph Regional High School Green Knights,
+  Montvale, NJ [St. Joseph Reg.]; St. John's College High School Cadets, Washington, DC; St. Joseph's Preparatory
+  School Hawks, Philadelphia, PA [St. Joe's Prep]; Thornton Academy Golden Trojans, Saco, ME; Wayne Hills High School
+  Patriots, Wayne, NJ; Wayne Valley High School Indians, Wayne, NJ; Xaverian Brothers High School Hawks, Westwood, MA
+- **Southeast:** Bryant High School Hornets, Bryant, AR; Buford High School Wolves, Buford, GA; Carrollton High School
+  Trojans, Carrollton, GA; Christopher Columbus High School Explorers, Miami, FL [Columbus]; Dutch Fork High School
+  Silver Foxes, Irmo, SC; Edna Karr High School Cougars, New Orleans, LA; Highland Springs High School Springers,
+  Highland Springs, VA; IMG Academy Ascenders, Bradenton, FL; Lakeland Senior High School Dreadnaughts, Lakeland, FL;
+  St. Thomas Aquinas High School Raiders, Fort Lauderdale, FL [St. Thomas Aq.]; The Baylor School Red Raiders,
+  Chattanooga, TN [Baylor]; Thomas County Central High School Yellow Jackets, Thomasville, GA [Thomas Central];
+  Thompson High School Warriors, Alabaster, AL; Trinity High School Shamrocks, Louisville, KY; Tupelo High School
+  Golden Wave, Tupelo, MS; William Amos Hough High School Huskies, Cornelius, NC [Hough]
+- **Midwest:** Arrowhead High School Warhawks, Hartland, WI; Avon High School Eagles, Avon, OH; Bishop Watterson High
+  School Eagles, Columbus, OH [Watterson]; Brandon Valley High School Lynx, Brandon, SD; Brother Rice High School
+  Crusaders, Chicago, IL; Brownsburg High School Bulldogs, Brownsburg, IN; Cathedral High School Fighting Irish,
+  Indianapolis, IN; Detroit Catholic Central High School Shamrocks, Novi, MI [Detroit CC]; Dowling Catholic High
+  School Maroons, West Des Moines, IA; Edina High School Hornets, Edina, MN; Millard South High School Patriots,
+  Omaha, NE; Mount Carmel High School Caravan, Chicago, IL; Olathe Northwest High School Ravens, Olathe, KS [Olathe
+  NW]; Platte County High School Pirates, Platte City, MO; Princeton High School Vikings, Sharonville, OH; St. Edward
+  High School Eagles, Lakewood, OH
+- **West:** Allen High School Eagles, Allen, TX; Basha High School Bears, Chandler, AZ; Bishop Gorman High School
+  Gaels, Las Vegas, NV; Bixby High School Spartans, Bixby, OK; Cherry Creek High School Bruins, Greenwood Village, CO;
+  Corner Canyon High School Chargers, Draper, UT; De La Salle High School Spartans, Concord, CA; Duncanville High
+  School Panthers, Duncanville, TX; Kahuku High & Intermediate School Red Raiders, Kahuku, HI; Lake Oswego High School
+  Lakers, Lake Oswego, OR; Mater Dei High School Monarchs, Santa Ana, CA; North Shore Senior High School Mustangs,
+  Galena Park, TX; Puyallup High School Vikings, Puyallup, WA; Santa Margarita Catholic High School Eagles, Rancho
+  Santa Margarita, CA; Sierra Canyon School Trailblazers, Chatsworth, CA; St. John Bosco High School Braves,
+  Bellflower, CA
 
 ### Transfer Portal
 
@@ -586,7 +622,7 @@ own, which takes about 10 to 15 minutes.
 
 ## Real PS3 (HEN or CFW)
 
-D3.exe also makes D3 Football 5.5 for a real PS3. Choose **A real PS3 (HEN or CFW)** on its first page. It uses the
+D3.exe also makes D3 Football 5.6 for a real PS3. Choose **A real PS3 (HEN or CFW)** on its first page. It uses the
 same data as the RPCS3 install and also updates an earlier PS3 install.
 
 What you need:
@@ -628,6 +664,9 @@ The old 1.0.2 PS3 installer (126 teams) is still in the
 
 - The real-PS3 option is new in 5.1. The files it makes match the D3 build that runs on one PS3 with HEN, but the
   installer itself has not yet been run against a PS3.
+- In RPCS3, the number on the right side of some helmets can show the number of another player on the field. The left
+  side and the back are correct, and on a real PS3 every helmet is correct. This is an emulator limit, not a problem
+  with the mod.
 - The ESPN "Heisman Winner" page keeps its old name and picture.
 - The playoff first-round games still show an original bowl logo.
 - Yankee Stadium, Arrowhead Stadium and a few other original stadiums are still in the Play Now stadium list.
@@ -675,14 +714,13 @@ that are not in this repository: the stock 1.02 program and the PS3 signing, sav
 - Uniform templates by Mith, stripe template by YD, adidas WVN A1/Tiretread templates by Slab (also used for the
   Road to Glory high schools).
 - Road to Glory and Transfer Portal menu art by Eric Fox.
-- Road to Glory high school wordmarks are lettered with open-license fonts (SIL Open Font License): Graduate (Eduardo
-  Tunni), Black Ops One (James Grieshaber and Eben Sorkin), Anton and Bowlby One SC and Holtwood One SC (Vernon Adams),
-  Bungee (David Jonathan Ross), Alfa Slab One (JM Sole), Teko (Indian Type Foundry), Rye (Sorkin Type), Racing Sans
-  One (Pablo Impallari and Rodrigo Fuenzalida), Russo One (Jovanny Lemonad), Squada One (Admix Designs), Lobster and
-  Kaushan Script (Pablo Impallari), Staatliches (Brian LaRossa and Erica Carras), Saira Stencil One (Omnibus-Type)
-  and Mr Dafoe (Sudtipos). Only the finished pictures are in the game, no font files. The high school names and logos
-  are made up; the outfitter marks on their uniforms (Nike, adidas, Under Armour, New Balance, Jordan) belong to
-  their owners.
+- The 64 Road to Glory high schools are real schools. Their names, nicknames, logos and uniform designs belong to the
+  schools; they are used only to identify the schools in this free, non-commercial fan mod. No school is affiliated
+  with, endorses or sponsors this mod. The players are made up: no real players or rosters. The outfitter marks on the
+  uniforms (Nike, adidas, Under Armour, New Balance, Jordan) belong to their owners.
+- Some high school wordmarks are lettered with open-license fonts (SIL Open Font License): Graduate, Oswald, Anton,
+  Bebas Neue, Zilla Slab, Staatliches, Chivo, Cinzel, Bitter, Changa One, Squada One, Holtwood One SC, Alfa Slab One
+  and Old Standard TT. Only the finished pictures are in the game, no font files.
 - Title lettering: Alfa Slab One by JM Sole (SIL Open Font License).
 - Score bug nicknames: Sedgwick Ave Display by Kevin Burke and Pedro Vergani (SIL Open Font License 1.1). Only the
   finished pictures are in the game, no font files.
