@@ -3,6 +3,8 @@
 Turns your own copy of **NCAA Football 14 for PS3** into **D3 Football**, a separate game with Division III college
 football. Your NCAA Football 14 install and its saves are not changed.
 
+Website: [ncaafootball14.com](https://ncaafootball14.com): all our mods, screenshots, team lists and install help. This mod: [D3 Football](https://ncaafootball14.com/mods/d3/).
+
 **D3 Football 5.6** (244 teams) is the current version. One installer, D3.exe, puts it in RPCS3 or makes it for a
 [real PS3 with HEN or CFW](#real-ps3-hen-or-cfw). New in 5.6: the 64 high schools in Road to Glory are real ones,
 William Paterson has new 2026 uniforms and a new field, the uniforms of 51 more teams were corrected from photos, and
@@ -479,6 +481,8 @@ The [latest release](https://github.com/ericfox5/division-3-football-mod/release
 - **SHA256SUMS**: the checksum of D3.exe.
 
 ## Install (RPCS3)
+
+Step-by-step install help, and a ready-made prompt if you use an AI agent: [ncaafootball14.com/install](https://ncaafootball14.com/install/).
 
 1. Download **D3.exe** from the
    [latest release](https://github.com/ericfox5/division-3-football-mod/releases/latest).
